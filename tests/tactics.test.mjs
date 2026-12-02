@@ -101,3 +101,19 @@ test('the next player phase resets actions and running out of ammo ends the miss
   tactics.finishEnemyPhase(game);
   assert.equal(game.result, 'ammo');
 });
+
+test('a committed move can reveal a target without making it eligible for the pending attack', () => {
+  const game = tactics.createGame();
+  game.units.E.pos = tile('P16');
+  game.units.R.pos = tile('F10');
+  game.units['1'].pos = tile('J10');
+  const beforeMove = tactics.visibility(game, 'ally');
+  assert.equal(beforeMove.has(tile('J10')), false);
+
+  assert.equal(tactics.movePlayer(game, 'R', tile('G10')), true);
+  assert.ok(tactics.targetsFor(game, game.units.R).includes(game.units['1']));
+  assert.equal(tactics.attackPlayer(game, 'R', '1', beforeMove), null);
+  assert.equal(game.units.R.ammo, 6);
+  assert.equal(game.units.R.spent, false);
+  assert.ok(tactics.attackPlayer(game, 'R', '1'));
+});

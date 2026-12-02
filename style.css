@@ -96,6 +96,7 @@ h2 { font-size: 1rem; }
 #unit-equipment { color: var(--blue); font-size: .87rem; line-height: 1.5; }
 .commands { margin: .6rem 0 .5rem; }
 .commands button { flex: 1; }
+#cancel-move { flex-basis: 100%; }
 #attack[aria-pressed="true"] { color: #ffd4b2; border-color: var(--red); background: #4e312a; }
 #log { list-style: none; padding: .35rem .85rem .65rem; margin: 0; max-height: 185px; overflow: auto; font-size: .84rem; line-height: 1.6; }
 #log li { padding: .29rem 0; color: var(--faint); border-bottom: 1px solid #454439; }

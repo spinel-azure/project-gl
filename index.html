@@ -126,13 +126,13 @@
     })();
   </script>
   <link rel="stylesheet" href="fonts/dotgothic16.css" media="print" data-startup-style>
-  <link rel="stylesheet" href="style.css?v=8" media="print" data-startup-style>
+  <link rel="stylesheet" href="style.css?v=9" media="print" data-startup-style>
   <link rel="stylesheet" href="intermission.css?v=3" media="print" data-startup-style>
   <link rel="stylesheet" href="damage-font.css" media="print" data-startup-style>
   <link rel="stylesheet" href="title-screen.css?v=3" media="print" data-startup-style>
   <link rel="stylesheet" href="passkey-console.css?v=2" media="print" data-startup-style>
   <link rel="stylesheet" href="prologue.css" media="print" data-startup-style>
-  <script defer src="tactics.js?v=5"></script>
+  <script defer src="tactics.js?v=6"></script>
   <script defer src="battle-sound.js"></script>
   <script defer src="damage-popup.js"></script>
   <script defer src="battle-background.js?v=3"></script>
@@ -143,7 +143,7 @@
   <script defer src="game-save.js"></script>
   <script defer src="ainearth-renderer.js"></script>
   <script defer src="prologue.js"></script>
-  <script defer src="game.js?v=16"></script>
+  <script defer src="game.js?v=17"></script>
 </head>
 <body>
   <section id="startup-loading" aria-label="ゲームの読み込み">
@@ -301,6 +301,7 @@
             <div class="commands">
               <button type="button" id="attack" aria-pressed="false">攻撃</button>
               <button type="button" id="wait">待機</button>
+              <button type="button" id="cancel-move" hidden>移動取消</button>
             </div>
             <p id="hint" aria-live="polite"></p>
           </div>
@@ -311,7 +312,7 @@
         </section>
         <details class="panel help">
           <summary>操作と地形</summary>
-          <p>味方を選び、青いマスを選ぶと移動します。「攻撃」を押して枠の付いた敵を選びます。移動後に一度攻撃でき、攻撃または待機でその機体の行動は終了します。</p>
+          <p>味方を選び、青いマスを選ぶと仮移動します。「移動取消」で元のマスへ戻り、攻撃または待機で移動と行動を確定します。仮移動中の索敵は確定時に反映されます。「攻撃」を押すと射程が赤くなり、濃い赤の敵を選んで攻撃できます。</p>
           <p>エリーは4マス、レイヴンは3マス、ほかの機体は2マスを索敵します。陣営内で索敵を共有し、灰色のマスでは敵の位置が見えません。灰色のマスにも移動できます。</p>
           <p>荒野の移動コストは1、岩場は2で防御＋5。岩山は通行と射撃を遮ります。「敵の到達射程」には、発見中の敵から予測される射撃範囲を表示します。</p>
           <p>エリー撃破、または戦えるグラントがいなくなると敗北です。エリーの盾は破壊されるまで各着弾を受け止めます。レイヴンの3点バーストは弾薬1回分で合計ダメージ1.5倍です。</p>

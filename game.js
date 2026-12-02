@@ -36,7 +36,8 @@
   let deployed = false;
   let selectedId = "E", cursor = game.units.E.pos, hovered = null;
   let aiming = false, busy = false, showingCinematics = preferences.cinematics, withSound = preferences.sound, showThreat = false;
-  let reachable = null, targets = [], threat = new Map();
+  let pendingMove = null;
+  let reachable = null, firingRange = [], targets = [], threat = new Map();
   let visible = new Set(), contacts = new Set();
   let bgmEnabled = preferences.bgm;
   let damagePopups = [], damageFrame = 0;
@@ -171,7 +172,7 @@
       const [x, y] = at(pos);
       ctx.drawImage(fogLayer, x, y, CELL, CELL, x, y, CELL, CELL);
     }
-    if (showThreat) {
+    if (showThreat && !aiming) {
       for (const [pos, count] of threat) {
         const [x, y] = at(pos);
         rect(ctx, x + 1, y + 1, CELL - 1, CELL - 1, `rgba(181,65,49,${Math.min(.45, .13 + count * .06)})`);
@@ -198,9 +199,21 @@
         ctx.stroke();
       }
     }
-    for (const unit of Object.values(game.units)) if (unit.hp > 0 && visible.has(unit.pos)) drawUnit(unit);
-    for (const unit of targets) if (aiming) outline(...at(unit.pos), "#ffd18d", 3, 2);
-    const selected = game.units[selectedId];
+    if (aiming) {
+      const targetPositions = new Set(targets.map(unit => unit.pos));
+      for (const pos of firingRange) {
+        const [x, y] = at(pos);
+        const isTarget = targetPositions.has(pos);
+        rect(ctx, x + 2, y + 2, CELL - 3, CELL - 3, isTarget ? "#d4383cb8" : "#ef51514d");
+        outline(x, y, isTarget ? "#ff8b80" : "#ea777790", isTarget ? 3 : 1, 2);
+      }
+    }
+    for (const unit of Object.values(game.units)) {
+      if (unit.hp <= 0) continue;
+      if (pendingMove?.id === unit.id) drawUnit(selectedUnit());
+      else if (visible.has(unit.pos)) drawUnit(unit);
+    }
+    const selected = selectedUnit();
     if (selected?.hp > 0) outline(...at(selected.pos), "#fff0bd", 2, 1);
     if (hovered !== null) outline(...at(hovered), "#f8e1adac", 1, 3);
     for (const popup of damagePopups) {
@@ -264,33 +277,41 @@
     return !busy && !game.result && game.phase === "player";
   }
 
+  function selectedUnit() {
+    const unit = game.units[selectedId];
+    return pendingMove ? { ...unit, pos: pendingMove.to } : unit;
+  }
+
   function update() {
     visible = T.visibility(game, "ally");
     const observed = T.living(game, T.enemyIds).filter(unit => visible.has(unit.pos));
     for (const unit of observed) if (!contacts.has(unit.id)) writeLog("索敵で" + unit.name + "を発見。");
     contacts = new Set(observed.map(unit => unit.id));
     if (game.units[selectedId]?.side === "enemy" && !contacts.has(selectedId)) selectedId = null;
-    const selected = game.units[selectedId];
+    const selected = selectedUnit();
     const canAct = playerPhase() && T.playerCanAct(game, selected);
-    reachable = canAct && !selected.moved ? T.movement(game, selected, "ally", visible) : null;
-    targets = canAct ? T.targetsFor(game, selected, visible) : [];
-    if (!targets.length) aiming = false;
+    const canFire = canAct && Boolean(selected.power && selected.ammo);
+    reachable = canAct && !pendingMove && !selected.moved ? T.movement(game, selected, "ally", visible) : null;
+    if (!canFire) aiming = false;
+    firingRange = aiming ? T.CELLS.filter(pos => T.clearShot(selected.pos, pos)) : [];
+    targets = aiming ? T.targetsFor(game, selected, visible) : [];
     threat = showThreat ? T.threatened(game, visible) : new Map();
     get("turn").textContent = String(game.turn).padStart(2, "0");
     const phase = get("phase");
     phase.textContent = game.result ? "作戦終了" : game.phase === "enemy" ? "敵フェイズ" : "味方フェイズ";
     phase.classList.toggle("enemy-phase", game.phase === "enemy");
     get("enemy-count").textContent = "敵 発見 " + observed.length + " / 残り " + T.living(game, T.enemyIds).length;
-    get("end-turn").disabled = !playerPhase();
-    get("restart").disabled = busy;
-    get("mission-save").disabled = busy;
-    get("hangar-return").disabled = busy;
-    get("attack").disabled = !targets.length;
+    get("end-turn").disabled = !playerPhase() || Boolean(pendingMove);
+    get("restart").disabled = busy || Boolean(pendingMove);
+    get("mission-save").disabled = busy || Boolean(pendingMove);
+    get("hangar-return").disabled = busy || Boolean(pendingMove);
+    get("attack").disabled = !canFire;
     get("attack").setAttribute("aria-pressed", String(aiming));
     get("wait").disabled = !canAct;
+    get("cancel-move").hidden = !pendingMove;
     for (const [id, button] of rosterButtons) {
       const unit = game.units[id];
-      button.disabled = busy || unit.hp <= 0;
+      button.disabled = busy || unit.hp <= 0 || Boolean(pendingMove && id !== selectedId);
       button.classList.toggle("active", id === selectedId);
       button.classList.toggle("acted", unit.spent);
       button.setAttribute("aria-pressed", String(id === selectedId));
@@ -317,19 +338,21 @@
     equipment.hidden = !equipment.textContent;
     const guidance = game.result ? "部隊と戦闘記録を確認できます。" :
       game.phase === "enemy" ? "敵部隊が行動中です。" :
-      busy ? "戦闘結果を再生中です。" : aiming ? "枠の付いた敵を選んで射撃。" :
+      busy ? "戦闘結果を再生中です。" :
+      aiming ? (targets.length ? "濃い赤の敵を選んで攻撃。" : "赤は射程内。攻撃できる敵がいません。") :
+      pendingMove ? "仮移動中。攻撃か待機で確定。" :
       !selected || selected.side === "enemy" ? "味方を選ぶと行動できます。" :
       selected.spent ? "この機体は行動済みです。" :
       reachable ? "青いマスを選んで移動。" :
       selected.id === "E" ? "エリーは移動と待機ができます。" :
-      targets.length ? "「攻撃」で射撃対象を選べます。" : "射撃できる敵がいません。";
+      canFire ? "「攻撃」で射程を確認できます。" : "射撃できません。";
     get("hint").textContent = notice || guidance;
     updateTerrainReadout();
     drawBoard();
   }
 
   function select(unit) {
-    if (busy) return;
+    if (busy || pendingMove) return;
     selectedId = unit?.id ?? null;
     if (unit) cursor = unit.pos;
     aiming = false;
@@ -377,10 +400,40 @@
     playJingle(won ? completeBgm : failedBgm);
   }
 
+  function commitMove() {
+    if (!pendingMove) return;
+    const { id, to } = pendingMove;
+    pendingMove = null;
+    T.movePlayer(game, id, to);
+    const unit = game.units[id];
+    cursor = unit.pos;
+    if (unit.pos === to) writeLog(`${unit.name}が ${T.label(to)} に移動。`);
+    else writeLog(`進路が塞がれ、${unit.name}は ${T.label(unit.pos)} で停止。`);
+  }
+
+  function cancelMove() {
+    if (!pendingMove) return;
+    pendingMove = null;
+    cursor = game.units[selectedId].pos;
+    aiming = false;
+    notice = "";
+    update();
+    board.focus({ preventScroll: true });
+  }
+
   async function strike(target) {
-    if (!playerPhase()) return;
-    const combat = T.attackPlayer(game, selectedId, target.id);
-    if (!combat) return;
+    if (!playerPhase() || !targets.includes(target)) return;
+    commitMove();
+    const combat = T.attackPlayer(game, selectedId, target.id, visible);
+    if (!combat) {
+      T.waitPlayer(game, selectedId);
+      aiming = false;
+      notice = "停止位置から射撃できなかったため、待機しました。";
+      writeLog(notice);
+      update();
+      autosave();
+      return;
+    }
     busy = true;
     aiming = false;
     notice = "";
@@ -404,18 +457,13 @@
       void strike(occupant);
       return;
     }
-    if (!aiming && playerPhase() && !occupant && T.movePlayer(game, selectedId, pos)) {
-      const unit = game.units[selectedId];
-      cursor = unit.pos;
-      notice = unit.pos === pos ? `${unit.name}が ${T.label(pos)} に移動。` :
-        `進路上に敵を発見。 ${unit.name}は ${T.label(unit.pos)} で停止。`;
-      writeLog(notice);
+    if (aiming || pendingMove) {
       update();
-      autosave();
       return;
     }
-    if (aiming && !occupant) {
-      notice = "枠の付いた敵を選んでください。";
+    if (playerPhase() && !occupant && reachable?.costs.has(pos)) {
+      pendingMove = { id: selectedId, to: pos };
+      notice = "";
       update();
       return;
     }
@@ -423,7 +471,7 @@
   }
 
   async function endTurn() {
-    if (!playerPhase()) return;
+    if (!playerPhase() || pendingMove) return;
     busy = true;
     game.phase = "enemy";
     aiming = false;
@@ -456,6 +504,7 @@
 
   function resetBoard(next = null, log = ["作戦開始。エリーを護衛し、敵ABFを全機撃破せよ。"]) {
     if (resultDialog.open) resultDialog.close();
+    pendingMove = null;
     game = next ?? T.createGame();
     selectedId = "E";
     cursor = game.units.E.pos;
@@ -503,7 +552,7 @@
   }
 
   function restartMission() {
-    if (busy) return;
+    if (busy || pendingMove) return;
     cue = null;
     resetBoard();
     deployed = false;
@@ -511,7 +560,7 @@
   }
 
   function returnToHangar() {
-    if (busy) return;
+    if (busy || pendingMove) return;
     cue = null;
     if (resultDialog.open) resultDialog.close();
     hangar.refresh(game, deployed);
@@ -549,22 +598,28 @@
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       chooseTile(cursor);
-    } else if (event.key === "Escape" && aiming) {
-      aiming = false;
-      notice = "";
-      update();
+    } else if (event.key === "Escape") {
+      if (aiming) {
+        aiming = false;
+        notice = "";
+        update();
+      } else cancelMove();
     }
   });
 
   get("attack").addEventListener("click", () => {
-    if (!targets.length || busy) return;
+    if (get("attack").disabled) return;
     aiming = !aiming;
     notice = "";
     update();
-    if (aiming) board.focus();
+    if (aiming) board.focus({ preventScroll: true });
   });
+  get("cancel-move").addEventListener("click", cancelMove);
   get("wait").addEventListener("click", () => {
-    if (!playerPhase() || !T.waitPlayer(game, selectedId)) return;
+    if (!playerPhase() || get("wait").disabled) return;
+    commitMove();
+    if (!T.waitPlayer(game, selectedId)) return;
+    aiming = false;
     notice = "";
     writeLog(game.units[selectedId].name + "が待機。");
     update();
@@ -729,7 +784,7 @@
   }
 
   function openSlots(mode) {
-    if (busy) return;
+    if (busy || pendingMove) return;
     get("save-title").textContent = mode === "save" ? "SAVE GAME" : "LOAD GAME";
     const notice = get("save-notice");
     notice.hidden = true;

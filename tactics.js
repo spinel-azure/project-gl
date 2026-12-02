@@ -195,10 +195,10 @@
       shieldBefore, shieldAfter: defender.shield, shieldDamage: shieldBefore - defender.shield, hits };
   }
 
-  function attackPlayer(game, id, targetId) {
+  function attackPlayer(game, id, targetId, visible) {
     const unit = game.units[id];
     const target = game.units[targetId];
-    if (!playerCanAct(game, unit) || !targetsFor(game, unit).includes(target)) return null;
+    if (!playerCanAct(game, unit) || !targetsFor(game, unit, visible).includes(target)) return null;
     return resolveAttack(game, unit, target);
   }
 
