@@ -1,0 +1,66 @@
+.title-screen.is-fading {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.prologue-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+.prologue-screen[hidden] { display: none; }
+.prologue-stage {
+  --atmosphere-opacity: .52;
+  width: min(100%, 100svh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+  background: #020306;
+}
+.prologue-stage canvas, .prologue-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.prologue-stage canvas { image-rendering: pixelated; }
+.prologue-planet { visibility: hidden; }
+.prologue-stage[data-planet="webgl"] .prologue-planet { visibility: visible; }
+.prologue-atmosphere {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 80%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #9bd6ff, 0 0 25px #538ccb95;
+  opacity: 0;
+  pointer-events: none;
+}
+.prologue-stage:is([data-planet="webgl"], [data-planet="static"]) .prologue-atmosphere { opacity: var(--atmosphere-opacity); }
+.prologue-skip {
+  position: absolute;
+  bottom: max(.5rem, env(safe-area-inset-bottom));
+  right: max(.5rem, env(safe-area-inset-right));
+  color: #dbf5ff;
+  background: #15242bea;
+  border-color: #526f7b;
+  font-family: "DotGothic16", sans-serif;
+  min-height: 44px;
+}
+.prologue-shade { background: #000; opacity: 1; }
+.prologue-transcript {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: pre-line;
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-screen.is-fading { transition: none; }
+}

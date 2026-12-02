@@ -16,16 +16,31 @@
       track.volume = 0;
     }
 
-    function select(next, { fromStart = false } = {}) {
+    function select(next, { fromStart = false, fadeToSilence = 0 } = {}) {
       if (selected === next && (!next || !fromStart)) return;
       selected = next;
       const request = ++revision;
       cancelAnimationFrame(frame);
       const outgoing = tracks.filter(track => track !== next && !track.paused && track.volume > 0);
       for (const track of tracks) {
-        if (track !== next && (!next || !outgoing.includes(track))) pause(track);
+        if (track !== next && ((!next && !fadeToSilence) || !outgoing.includes(track))) pause(track);
       }
-      if (!next) return;
+      if (!next) {
+        if (fadeToSilence && outgoing.length) {
+          const levels = outgoing.map(track => [track, track.volume]);
+          const start = performance.now();
+          function dim(now) {
+            const progress = Math.min(1, (now - start) / fadeToSilence);
+            for (const [track, initial] of levels) {
+              if (progress < 1) track.volume = initial * (1 - progress);
+              else pause(track);
+            }
+            if (progress < 1) frame = requestAnimationFrame(dim);
+          }
+          frame = requestAnimationFrame(dim);
+        }
+        return;
+      }
 
       if (fromStart) next.volume = 0;
       const startVolume = next.volume;

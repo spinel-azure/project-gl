@@ -8,6 +8,10 @@
 
 ◆非戦闘時◆
 
+bgm_prologue.mp3
+用途：プロローグ画面
+ループ：ON
+
 crow_nest_briefing.mp3
 用途：インターミッション画面
 ループ：ON

@@ -16,6 +16,7 @@
   const hangarScreen = get("intermission");
   const hangar = createGLIntermission(hangarScreen, launchMission);
   const missionBgm = get("mission-bgm");
+  const prologueBgm = get("prologue-bgm");
   const advantageBgm = get("advantage-bgm");
   const hangarBgm = get("hangar-bgm");
   const battleBgm = get("battle-bgm");
@@ -25,7 +26,7 @@
   const jingles = [startBgm, completeBgm, failedBgm];
   let cue = null;
   const bgmButtons = ["bgm-toggle", "hangar-bgm-toggle"];
-  const bgmPlayer = createGLBgmPlayer([missionBgm, advantageBgm, hangarBgm, battleBgm, ...jingles], handleBgmError);
+  const bgmPlayer = createGLBgmPlayer([missionBgm, prologueBgm, advantageBgm, hangarBgm, battleBgm, ...jingles], handleBgmError);
   const CELL = 40, OFFSET = 26;
   const DAMAGE_LIFETIME = 1050;
   const DAMAGE_SLOTS = [[0, 0], [-44, 14], [44, 14], [-30, -24], [30, -24]];
@@ -675,6 +676,12 @@
 
   const titleScreen = get("title-screen");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let startingGame = false;
+  const prologue = createGLPrologue(get("prologue"), {
+    fadeAudio(seconds) { syncBgm(null, { fadeToSilence: seconds * 1000 }); },
+    pauseAudio() { if (bgmEnabled) prologueBgm.pause(); },
+    resumeAudio() { if (bgmEnabled) void prologueBgm.play().catch(() => {}); }
+  });
   let titleStartAt = performance.now();
   let titleFrame = 0;
   const passkeyConsole = PASSKEY_AUTH_ENABLED
@@ -781,10 +788,25 @@
   });
   get("title-continue").addEventListener("click", () => restore(saves.load("auto")));
   get("title-load").addEventListener("click", () => openSlots("load"));
-  get("title-new").addEventListener("click", () => {
+  get("title-new").addEventListener("click", async () => {
+    if (startingGame) return;
     if (saves.load("auto") && !window.confirm("新しく始めるとオートセーブを上書きします。開始しますか？")) return;
-    hideTitle();
+    startingGame = true;
     unlockGameAudio();
+    syncBgm(prologueBgm, { fromStart: true });
+    titleScreen.inert = true;
+    titleScreen.classList.add("is-fading");
+    if (!reducedMotion.matches) await pause(320);
+    hideTitle();
+    titleScreen.classList.remove("is-fading");
+    titleScreen.inert = false;
+    try {
+      await prologue.play();
+    } catch (error) {
+      get("prologue").hidden = true;
+      console.warn("プロローグを表示できませんでした。", error);
+    }
+    startingGame = false;
     deployed = false;
     resetBoard();
     returnToHangar();

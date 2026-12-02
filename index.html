@@ -11,16 +11,19 @@
   <link rel="stylesheet" href="damage-font.css">
   <link rel="stylesheet" href="title-screen.css?v=2">
   <link rel="stylesheet" href="passkey-console.css?v=2">
+  <link rel="stylesheet" href="prologue.css">
   <script defer src="tactics.js?v=5"></script>
   <script defer src="battle-sound.js"></script>
   <script defer src="damage-popup.js"></script>
   <script defer src="battle-background.js?v=3"></script>
   <script defer src="battle.js?v=6"></script>
   <script defer src="intermission.js"></script>
-  <script defer src="bgm-player.js?v=3"></script>
+  <script defer src="bgm-player.js?v=4"></script>
   <script defer src="passkey_console.js?v=3"></script>
   <script defer src="game-save.js"></script>
-  <script defer src="game.js?v=13"></script>
+  <script defer src="ainearth-renderer.js"></script>
+  <script defer src="prologue.js"></script>
+  <script defer src="game.js?v=14"></script>
 </head>
 <body>
   <main class="title-screen" id="title-screen" aria-labelledby="project-title">
@@ -36,6 +39,17 @@
       <button type="button" id="title-option">OPTION</button>
     </nav>
     <footer class="title-copyright">© 2026 Spinel azure</footer>
+  </main>
+  <main id="prologue" class="prologue-screen" aria-label="プロローグ" hidden>
+    <div class="prologue-stage">
+      <canvas class="prologue-space" aria-hidden="true"></canvas>
+      <div class="prologue-atmosphere" aria-hidden="true"></div>
+      <canvas class="prologue-planet" aria-hidden="true"></canvas>
+      <canvas class="prologue-words" aria-hidden="true"></canvas>
+      <button type="button" class="prologue-skip" aria-label="プロローグをスキップ">SKIP ≫</button>
+      <div class="prologue-shade" aria-hidden="true"></div>
+    </div>
+    <p class="prologue-transcript"></p>
   </main>
   <main id="passkey-screen" class="passkey-screen" aria-labelledby="passkey-title" hidden>
     <div class="passkey-console">
@@ -177,6 +191,7 @@
     </div>
   </main>
   <audio id="mission-bgm" src="bgm/scouts_last_stand.mp3" preload="none" loop></audio>
+  <audio id="prologue-bgm" src="bgm/bgm_prologue.mp3" preload="none" loop></audio>
   <audio id="advantage-bgm" src="bgm/armored_deployment.mp3" preload="none" loop></audio>
   <audio id="hangar-bgm" src="bgm/crow_nest_briefing.mp3" preload="none" loop></audio>
   <audio id="battle-bgm" src="bgm/lady_of_the_wasteland.mp3" preload="auto" loop></audio>
