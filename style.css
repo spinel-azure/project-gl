@@ -27,7 +27,6 @@ select {
   font: inherit; color: var(--ink); background: #31322b; border: 1px solid #57594b;
   border-radius: 4px; min-height: 40px; padding: .3rem .5rem;
 }
-.battle-time { display: flex; align-items: center; gap: .4rem; color: var(--faint); font-size: .875rem; }
 button.primary { background: var(--sand); border-color: var(--sand); color: #231c14; }
 button.primary:hover:not(:disabled) { background: #ffce8d; }
 :focus-visible { outline: 2px solid #ffe0a5; outline-offset: 3px; }
@@ -53,6 +52,7 @@ h2 { font-size: 1rem; }
 .turn-header strong { font-size: 1.45rem; font-weight: 750; margin-right: .65rem; }
 .turn-header #phase { color: var(--blue); white-space: nowrap; }
 .turn-header #phase.enemy-phase { color: var(--red); }
+#mission-time { margin-inline-start: .5rem; padding-inline-start: .5rem; border-inline-start: 1px solid var(--line); }
 .terrain-readout {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .85rem;
   padding: .48rem .85rem; border-bottom: 1px solid var(--line); background: #292a23;
@@ -150,11 +150,10 @@ dialog::backdrop { background: #0d0d0bcf; }
     gap: .32rem;
   }
   #mission-screen .settings { align-items: center; gap: .3rem; }
-  #mission-screen .settings button, #mission-screen .settings select {
+  #mission-screen .settings button {
     min-height: 36px;
     padding: .25rem .4rem;
   }
-  #mission-screen .battle-time { gap: .25rem; font-size: .75rem; }
   #mission-screen .sidebar {
     grid-column: 2;
     grid-row: 2;

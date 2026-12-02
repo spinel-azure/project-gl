@@ -28,6 +28,7 @@
   const bgmButtons = ["bgm-toggle", "hangar-bgm-toggle"];
   const bgmPlayer = createGLBgmPlayer([missionBgm, prologueBgm, advantageBgm, hangarBgm, battleBgm, ...jingles], handleBgmError);
   const CELL = 40, OFFSET = 26;
+  const timeLabels = { dawn: "早朝", day: "昼", dusk: "夕方", night: "夜" };
   const DAMAGE_LIFETIME = 1050;
   const DAMAGE_SLOTS = [[0, 0], [-44, 14], [44, 14], [-30, -24], [30, -24]];
   const tones = { ally: "#8cc7d9", enemy: "#eb927c", escort: "#f2c276" };
@@ -297,6 +298,7 @@
     targets = aiming ? T.targetsFor(game, selected, visible) : [];
     threat = showThreat ? T.threatened(game, visible) : new Map();
     get("turn").textContent = String(game.turn).padStart(2, "0");
+    get("mission-time").textContent = timeLabels[T.timeForTurn(game.turn)];
     const phase = get("phase");
     phase.textContent = game.result ? "作戦終了" : game.phase === "enemy" ? "敵フェイズ" : "味方フェイズ";
     phase.classList.toggle("enemy-phase", game.phase === "enemy");
@@ -372,7 +374,7 @@
         cue = null;
         syncBgm(battleBgm, { fromStart: true });
         await battle.play(combat, withSound, {
-          time: get("battle-time").value, terrain: T.ground(pos), neighbors: T.surroundingGround(pos)
+          time: T.timeForTurn(game.turn), terrain: T.ground(pos), neighbors: T.surroundingGround(pos)
         });
       } catch (error) {
         console.error("戦闘演出", error);

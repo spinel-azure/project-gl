@@ -2,6 +2,8 @@
   "use strict";
 
   const SIZE = 16;
+  const timesOfDay = ["dawn", "day", "dusk", "night"];
+  const timeForTurn = turn => timesOfDay[Math.min(Math.floor((turn - 1) / 3), timesOfDay.length - 1)];
   const CELLS = Array.from({ length: SIZE * SIZE }, (_, i) => i);
   const coords = i => [i % SIZE, Math.floor(i / SIZE)];
   const label = i => String.fromCharCode(65 + i % SIZE) + (Math.floor(i / SIZE) + 1);
@@ -296,5 +298,5 @@
 
   globalThis.GLTactics = { SIZE, CELLS, coords, label, tile, ground, terrainAt, surroundingGround, distance, allyIds, enemyIds, createGame, living,
     unitAt, visibility, movement, pathTo, clearShot, playerCanAct, movePlayer, targetsFor, damageFor, attackPlayer, waitPlayer,
-    actEnemy, finishEnemyPhase, threatened };
+    actEnemy, finishEnemyPhase, threatened, timeForTurn };
 }());

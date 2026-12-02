@@ -126,13 +126,13 @@
     })();
   </script>
   <link rel="stylesheet" href="fonts/dotgothic16.css" media="print" data-startup-style>
-  <link rel="stylesheet" href="style.css?v=9" media="print" data-startup-style>
+  <link rel="stylesheet" href="style.css?v=10" media="print" data-startup-style>
   <link rel="stylesheet" href="intermission.css?v=3" media="print" data-startup-style>
   <link rel="stylesheet" href="damage-font.css" media="print" data-startup-style>
   <link rel="stylesheet" href="title-screen.css?v=3" media="print" data-startup-style>
   <link rel="stylesheet" href="passkey-console.css?v=2" media="print" data-startup-style>
   <link rel="stylesheet" href="prologue.css" media="print" data-startup-style>
-  <script defer src="tactics.js?v=6"></script>
+  <script defer src="tactics.js?v=7"></script>
   <script defer src="battle-sound.js"></script>
   <script defer src="damage-popup.js"></script>
   <script defer src="battle-background.js?v=3"></script>
@@ -143,7 +143,7 @@
   <script defer src="game-save.js"></script>
   <script defer src="ainearth-renderer.js"></script>
   <script defer src="prologue.js"></script>
-  <script defer src="game.js?v=17"></script>
+  <script defer src="game.js?v=18"></script>
 </head>
 <body>
   <section id="startup-loading" aria-label="ゲームの読み込み">
@@ -255,14 +255,13 @@
       <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>PROJECT-GL</span></div>
       <div class="settings">
         <button type="button" id="hangar-return">クロウネスト</button>
-        <label class="battle-time">戦闘背景 <select id="battle-time"><option value="dawn">早朝</option><option value="day" selected>昼間</option><option value="dusk">夕方</option><option value="night">夜間</option></select></label>
       </div>
     </header>
 
     <div class="workspace">
       <section class="map-panel" aria-label="戦術マップ">
         <div class="panel-head turn-header">
-          <div class="turn-status"><span class="eyebrow">TURN</span> <strong id="turn">01</strong><span id="phase">味方フェイズ</span></div>
+          <div class="turn-status"><span class="eyebrow">TURN</span> <strong id="turn">01</strong><span id="phase">味方フェイズ</span><span id="mission-time">早朝</span></div>
           <div class="turn-actions">
             <div class="turn-settings" role="group" aria-label="戦闘演出と音量設定">
               <button type="button" id="cinematics" aria-pressed="true">戦闘演出 ON</button>

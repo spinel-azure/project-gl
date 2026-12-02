@@ -24,6 +24,12 @@ test('Mission 01 starts on a 16×16 board with eight units on distinct passable 
   assert.deepEqual([game.turn, game.phase, game.result], [1, 'player', null]);
 });
 
+test('mission time advances every three turns and stays at night', () => {
+  const times = Array.from({ length: 12 }, (_, index) => tactics.timeForTurn(index + 1));
+  assert.deepEqual(times, ['dawn', 'dawn', 'dawn', 'day', 'day', 'day', 'dusk', 'dusk', 'dusk', 'night', 'night', 'night']);
+  assert.equal(tactics.timeForTurn(100), 'night');
+});
+
 test('movement charges for rocky ground and excludes mountains and occupied tiles', () => {
   const game = tactics.createGame();
   const ellie = game.units.E;
