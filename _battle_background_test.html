@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>戦闘背景ビューアー | PROJECT-GL</title>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="battle-background.js?v=3"></script>
+  <script defer src="battle-background-viewer.js?v=2"></script>
+  <style>
+    .viewer { margin-top: 1.35rem; }
+    .viewer h1 { margin: .24rem 0 1.15rem; font-size: clamp(1.65rem, 5vw, 2.5rem); }
+    .viewer-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: .9rem; align-items: start; }
+    .scene-frame { margin: 0; border: 1px solid var(--line); background: var(--panel); min-width: 0; }
+    #scene { display: block; width: 100%; height: auto; image-rendering: pixelated; background: #191c23; }
+    .scene-frame figcaption { display: flex; justify-content: space-between; gap: .7rem; padding: .55rem .75rem; color: var(--faint); }
+    .viewer-controls { display: grid; gap: .8rem; padding: .75rem; }
+    .viewer-controls fieldset { min-width: 0; margin: 0; padding: .55rem; border: 1px solid var(--line); display: grid; gap: .45rem; }
+    .viewer-controls legend { color: var(--sand); }
+    .viewer-controls label { display: flex; align-items: center; justify-content: space-between; gap: .4rem; font-size: .9rem; }
+    .viewer-controls input[type=range] { min-width: 0; width: 6rem; }
+    .viewer-controls input { accent-color: var(--sand); }
+    .viewer-controls .value { min-width: 3.25rem; text-align: right; color: var(--sand); font-variant-numeric: tabular-nums; }
+    .viewer-controls .slider { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,64px) auto; }
+    .viewer-controls .slider input { width: 100%; }
+    .atmosphere-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .atmosphere-note { color: var(--faint); font-size: .82rem; }
+    #atmosphere-json { width: 100%; min-height: 12rem; resize: vertical; font: .8rem ui-monospace, Consolas, monospace; }
+    @media (min-width: 841px) { .scene-frame { position: sticky; top: .6rem; } }
+    .neighbor-map { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem; }
+    .neighbor-map button, .neighbor-map strong { text-align: center; padding: .35rem .2rem; min-height: 44px; }
+    .neighbor-map strong { display: grid; place-items: center; background: #494538; font-size: .85rem; }
+    .neighbor-map button[aria-pressed=true] { background: #524639; }
+    @media (max-width: 840px) {
+      .viewer-grid { grid-template-columns: minmax(0, 1fr); }
+      .viewer-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 520px) { .viewer-controls { grid-template-columns: minmax(0,1fr); } }
+  </style>
+</head>
+<body>
+  <main class="shell viewer">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>PROJECT-GL</span></div>
+    <h1>戦闘背景ビューアー</h1>
+    <div class="viewer-grid">
+      <figure class="scene-frame">
+        <canvas id="scene" width="960" height="540" aria-label="戦闘背景のプレビュー"></canvas>
+        <figcaption><span id="scene-status" role="status">背景を読み込み中</span><output id="fps">— fps</output></figcaption>
+      </figure>
+      <form class="panel viewer-controls" aria-label="背景の描画設定">
+        <fieldset>
+          <legend>時間帯と地形</legend>
+          <label>時間帯 <select id="time"><option value="dawn">早朝</option><option value="day" selected>昼間</option><option value="dusk">夕方</option><option value="night">夜間</option></select></label>
+          <label>現在地形 <select id="terrain"><option value="plain">荒野</option><option value="rock">岩場</option></select></label>
+          <label>周辺岩山 <select id="surroundings"><option value="clear">なし</option><option value="ridge" selected>あり</option></select></label>
+          <div class="neighbor-map" id="neighbor-map" aria-label="周囲8マス。各マスで岩山を切り替えます。">
+            <button type="button" data-dir="NW" aria-label="北西の岩山" aria-pressed="false">北西</button>
+            <button type="button" data-dir="N" aria-label="北の岩山" aria-pressed="true">北</button>
+            <button type="button" data-dir="NE" aria-label="北東の岩山" aria-pressed="false">北東</button>
+            <button type="button" data-dir="W" aria-label="西の岩山" aria-pressed="false">西</button>
+            <strong id="center-tile">荒野</strong>
+            <button type="button" data-dir="E" aria-label="東の岩山" aria-pressed="false">東</button>
+            <button type="button" data-dir="SW" aria-label="南西の岩山" aria-pressed="false">南西</button>
+            <button type="button" data-dir="S" aria-label="南の岩山" aria-pressed="false">南</button>
+            <button type="button" data-dir="SE" aria-label="南東の岩山" aria-pressed="false">南東</button>
+          </div>
+        </fieldset>
+        <fieldset id="ridge-atmosphere">
+          <legend>岩山・空気遠近法</legend>
+          <label>空気遠近法 <input type="checkbox" id="atmosphere-enabled" checked></label>
+          <label class="slider">彩度 <input type="range" id="atmosphere-saturation" min="0" max="200" value="65"><output class="value" for="atmosphere-saturation">65%</output></label>
+          <label class="slider">コントラスト <input type="range" id="atmosphere-contrast" min="0" max="200" value="75"><output class="value" for="atmosphere-contrast">75%</output></label>
+          <label class="slider">大気色混合率 <input type="range" id="atmosphere-hazeAmount" min="0" max="100" value="35"><output class="value" for="atmosphere-hazeAmount">35%</output></label>
+          <label>大気色 <input type="color" id="atmosphere-color" value="#91aed5"></label>
+          <label class="slider">ぼかし <input type="range" id="atmosphere-blur" min="0" max="4" step=".25" value="0"><output class="value" for="atmosphere-blur">0 px</output></label>
+          <label class="slider">拡大率 <input type="range" id="atmosphere-scale" min="50" max="150" value="100"><output class="value" for="atmosphere-scale">100%</output></label>
+          <label class="slider">X位置 <input type="range" id="atmosphere-offsetX" min="-480" max="480" value="0"><output class="value" for="atmosphere-offsetX">0 px</output></label>
+          <label class="slider">Y位置 <input type="range" id="atmosphere-offsetY" min="-270" max="270" value="0"><output class="value" for="atmosphere-offsetY">0 px</output></label>
+          <label class="slider">カメラ追従 <input type="range" id="atmosphere-parallax" min="0" max="1" step=".01" value=".15"><output class="value" for="atmosphere-parallax">0.15</output></label>
+          <p id="atmosphere-note" class="atmosphere-note" hidden></p>
+          <div class="atmosphere-actions"><button type="button" id="atmosphere-reset">リセット</button></div>
+          <details id="atmosphere-export">
+            <summary>JSON出力</summary>
+            <label for="atmosphere-json">岩山設定のJSON</label>
+            <textarea id="atmosphere-json" readonly spellcheck="false"></textarea>
+            <button type="button" id="atmosphere-copy">JSONをコピー</button>
+            <p role="status" id="atmosphere-copy-status"></p>
+          </details>
+        </fieldset>
+        <fieldset>
+          <legend>カメラとレイヤー</legend>
+          <label>カメラ位置 <input type="range" id="camera" min="-320" max="320" value="0"></label>
+          <label>雲の速度 <input type="range" id="cloud-speed" min="-24" max="24" value="3"></label>
+          <label>雲 <input type="checkbox" id="clouds" checked></label>
+          <label>太陽・月 <input type="checkbox" id="orb" checked></label>
+          <label>星 <input type="checkbox" id="stars" checked></label>
+          <label>岩山レイヤー <input type="checkbox" id="ridge" checked></label>
+          <label>パララックス <input type="checkbox" id="parallax" checked></label>
+          <label>環境光 <input type="checkbox" id="tint" checked></label>
+          <label>ABF <input type="checkbox" id="unit" checked></label>
+        </fieldset>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

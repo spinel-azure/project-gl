@@ -1,0 +1,82 @@
+{ths} Thomas Schostok, www.ths.nu
+End User License Agreement for a FREE FONT for commercial or non-commercial use
+Version 1.5.0 - December 31, 2025
+
+By downloading and/or installing font software (“Font”) offered by {ths} or its distributors, you (“Licensee”) agree to be bound by the following terms and conditions of this End User Licensing Agreement (“EULA”):
+
+1. Right Granted
+{ths} grants Licensee a perpetual, worldwide, non-exclusive and non-transferrable license to you.
+a. Use the Font to create and distribute graphics, logos, and artwork for display on any surface including computer screens, television screens, paper, physical products, or any other surface for commercial or non-commercial use. The created graphics may be a fixed size (e.g. JPG, PNG, etc.) or a static vector (e.g. SVG, EPS, etc. made with a “create outlines” tool).
+
+b. Licensee may embed or link the Font in accordance with the rules described in Section 4 “Embedding and Linking” of this EULA.
+
+2. Requirements and Restrictions
+a. Products
+Licensee may not use the Font to create alphabet or letterform products for resale where the product consists of individual letterforms, including rubber stamps, die-cut products, stencil products, or adhesive sticker alphabet products where the likeness of the Font can be reproduced and the end-user of said products can create their own typesetting. An extended license may be available for an additional fee.
+
+Licensee may create typographic products using the Font if the product consists of commonly recognized words or phrases. For example: a rubber stamp that has the words "Thank You" or a sticker that says "Great!"
+
+b. Dingbats and Illustrations
+Licensee may NOT use illustrations or images in the Font OTHER THAN letterforms, numbers, punctuation marks, diacritics, etc., in a manner where the illustration or image becomes the primary aspect of a product for resale. For example, a dingbat image in the font can not be the sole design element on a coffee cup, t-shirt, greeting card, etc., intended for resale. An extended license may be available for an additional fee.
+
+c. Users
+The Font may be simultaneously used by unlimited amount of users. A “user” is a single person or single machine, at the discretion of the Licensee. All users must belong to the same company or household purchasing the font except for temporary use by third parties as described in Section 3 “Provision to Third Parties” of this EULA. The Font may be installed on a server for the purpose of deploying to licensed users with all user restrictions listed above still applying.
+
+3. Provision to Third Parties 
+The Licensee may temporarily provide the Font to a graphic designer, printer, agent, or independent contractor who is working on behalf of the Licensee. The Agents temporarily using the font are treated as licensed users and count toward the number of users specified on the Invoice. In the case of a single user license, the Licensee may temporarily provide the Font to a single third party without violating this EULA.
+
+The third party designer, developer, agent, or independent contractor must:
+Agree in writing to use the Font exclusively for Licensee’s work, according to the terms of this EULA.
+Retain no copies of the Font upon completion of the work.
+
+Licensee may not otherwise distribute the Font to third parties or make the Font publicly accessible except by embedding or linking in accordance with this EULA.
+
+4. Embedding and Linking
+a. Document Embedding (including PDF, Microsoft Word® & Microsoft Powerpoint®)
+   	1. You are free to embed the font into documents of any kind.
+	2. You are not allowed to sell the font as part of the document.
+
+b. App Embedding
+Licensee may embed the Font into desktop or mobile apps:
+   	1. You are not allowed to sell the font as part of the app.
+
+c. @font-face Cascading Style Sheet ("CSS") Linking
+Licensee may link the Font to web sites using the @font-face selector in CSS. 
+
+5. Term
+This EULA grants a perpetual license for the rights set forth in Paragraph 1 unless and until the EULA terminates under Paragraph 8.  {ths} will not charge additional fees post purchase, annually or otherwise.
+
+6. Other Usage
+This license allow the use for computer applications and games, installable interactive books, software, mobile applications and games, Ebooks and Epubs.
+This license does not allow the use of this font for website templates, website template distribution, or online services where you can choose this font for use in text, graphic, or video editors, or similar services. Other uses not allowed by this End User License Agreement (EULA) may be available for an additional fee. Contact us for more information.
+
+7. Modifications
+Licensee may import and alter the bezier outlines of the Font in a drawing program.
+
+Licensee may not modify the Font files, or create derivative fonts based on the Font without prior written consent from {ths} EXCEPT THAT Licensee may generate files necessary for embedding or linking in accordance with this EULA.
+
+8. Copyright
+The Font is protected by copyright law. {ths} is the sole, exclusive owner of all intellectual property rights, including rights under copyright and trademark law.  Licensee agrees not to use the Font in any manner that infringes the intellectual property rights of the {ths} or violates the terms of this EULA.  Licensee will be held legally responsible, and indemnifies {ths}, for any infringements on the foundry's rights caused by failure to abide by the terms of this EULA.
+
+9. Termination
+This EULA is effective until terminated. If Licensee fails to comply with any term of this EULA, {ths} may terminate the EULA with 30 days notice. This EULA will terminate automatically 30 days after the issuance of such notice.
+
+10. Disclaimer and Limited Warranty
+{ths} warrants the Product to be free from defects in materials and workmanship under normal use for a period of twenty one (21) days from the date of delivery as shown on Receipt. {ths}'s entire liability, and Licensee’s exclusive remedy, for a defective product shall be, at {ths}'s election, either (1) return of purchase price or (2) replacement of any such product that is returned to {ths} with a copy of the Receipt. {ths} shall have no responsibility to replace the product or refund the purchase price if failure results from accident, abuse or misapplication, or if any product is lost or damaged due to theft, fire, or negligence. Any replacement product will be warranted for twenty one (21) days. This warranty gives Licensee specific legal rights. Licensee may have other rights, which vary from country to country.
+
+EXCEPT AS EXPRESSLY PROVIDED ABOVE, THE PRODUCT, IS PROVIDED “AS IS”. {ths} MAKES NO WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
+The entire risk as to the quality and performance of the Product rests upon Licensee. {ths} do not warrants that the functions contained in the Product will meet Licensee’s requirements or that the operation of the software will be uninterrupted or error free.
+
+{ths} SHALL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, CONSEQUENTIAL, OR INCIDENTAL DAMAGES (INCLUDING DAMAGES FROM LOSS OF BUSINESS PROFITS, BUSINESS INTERRUPTION, LOSS OF BUSINESS INFORMATION, AND THE LIKE) ARISING OUT OF THE USE OF OR INABILITY TO USE THE PRODUCT EVEN IF {ths} OR THE FOUNDRY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+11. Governing Law
+This EULA is governed by the laws of Germany.
+
+12.  Entire Agreement
+This EULA constitutes the entire agreement between {ths} and Licensee.
+
+13.  Modification
+The Parties may modify or amend this EULA in writing.
+
+14. Waiver. The waiver of one breach or default hereunder shall not constitute the waiver of any subsequent breach or default.

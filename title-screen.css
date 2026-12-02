@@ -1,0 +1,57 @@
+.title-screen {
+  --title-glow: #43c9c8;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto minmax(64px, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  row-gap: .75rem;
+  padding: clamp(1rem, 4.3svh, 3.15rem) 1rem clamp(.8rem, 2.4svh, 1.8rem);
+  background: #100403;
+  color: #fffaf6;
+  text-align: center;
+  cursor: pointer;
+  font-family: "THS VRAM Damage", "DotGothic16", monospace;
+  font-weight: 400;
+}
+.title-screen[hidden] { display: none; }
+.title-intro { width: 100%; }
+.title-glow { opacity: var(--title-opacity, 1); }
+.title-logo {
+  display: block;
+  width: min(100%, 75vw, 116svh, 1250px);
+  height: auto;
+  margin: 0 auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 7px var(--title-glow)) drop-shadow(0 0 11px #36adaca6);
+}
+.title-description {
+  margin: clamp(.8rem, 6svh, 4rem) auto 0;
+  font-size: clamp(.65rem, 1.75vw, 2.25rem);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.title-description, .title-start span {
+  text-shadow: 0 0 9px var(--title-glow), 0 0 18px var(--title-glow);
+}
+.title-start {
+  min-height: 48px;
+  padding: .55rem .7rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(.68rem, 1.75vw, 2.25rem);
+  line-height: 1.45;
+}
+.title-start:hover:not(:disabled) { background: transparent; }
+.title-copyright { font-size: clamp(.65rem, 1.35vw, 1.65rem); }
+@media (max-width: 600px) {
+  .title-intro { align-self: end; }
+  .title-screen { grid-template-rows: minmax(auto, 1fr) minmax(64px, .65fr) auto; }
+  .title-logo { width: min(100%, 91vw); }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .title-logo { width: min(100%, 120svh); }
+  .title-description { margin-top: clamp(.5rem, 3svh, 1.25rem); }
+}

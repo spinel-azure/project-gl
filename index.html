@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="エリーを護衛する16×16のターン制戦術ミッション。">
+  <title>PROJECT-GL</title>
+  <link rel="stylesheet" href="fonts/dotgothic16.css">
+  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="intermission.css?v=3">
+  <link rel="stylesheet" href="damage-font.css">
+  <link rel="stylesheet" href="title-screen.css">
+  <link rel="stylesheet" href="passkey-console.css">
+  <script defer src="tactics.js?v=5"></script>
+  <script defer src="battle-sound.js"></script>
+  <script defer src="damage-popup.js"></script>
+  <script defer src="battle-background.js?v=3"></script>
+  <script defer src="battle.js?v=6"></script>
+  <script defer src="intermission.js"></script>
+  <script defer src="bgm-player.js?v=2"></script>
+  <script defer src="passkey_console.js"></script>
+  <script defer src="game.js?v=12"></script>
+</head>
+<body>
+  <main class="title-screen" id="title-screen" aria-labelledby="project-title">
+    <div class="title-intro">
+      <h1 id="project-title"><img class="title-glow title-logo" src="images/ui/project_gl_logo.avif" width="2172" height="724" alt="PROJECT-GL"></h1>
+      <p class="title-glow title-description" lang="en">A Browser-Based Tactical RPG — Early Prototype</p>
+    </div>
+    <button type="button" id="title-start" class="title-start" lang="en"><span class="title-glow">CLICK OR TAP TO START</span></button>
+    <footer class="title-copyright">© 2026 Spinel azure</footer>
+  </main>
+  <main id="passkey-screen" class="passkey-screen" aria-labelledby="passkey-title" hidden>
+    <div class="passkey-console">
+      <img src="images/ui/ui_passkey_console.avif" width="1000" height="914" alt="">
+      <canvas class="passkey-display" width="630" height="156" aria-hidden="true"></canvas>
+      <div class="passkey-pad" role="group" aria-label="パスキー入力">
+        <button type="button" data-key="1" aria-label="1"></button>
+        <button type="button" data-key="2" aria-label="2"></button>
+        <button type="button" data-key="3" aria-label="3"></button>
+        <button type="button" data-key="4" aria-label="4"></button>
+        <button type="button" data-key="5" aria-label="5"></button>
+        <button type="button" data-key="6" aria-label="6"></button>
+        <button type="button" data-key="7" aria-label="7"></button>
+        <button type="button" data-key="8" aria-label="8"></button>
+        <button type="button" data-key="9" aria-label="9"></button>
+        <button type="button" data-key="backspace" aria-label="最後の1桁を削除"></button>
+        <button type="button" data-key="0" aria-label="0"></button>
+        <button type="button" data-key="submit" aria-label="確定" disabled></button>
+      </div>
+    </div>
+    <h1 id="passkey-title" tabindex="-1" lang="en">AUTHENTICATION REQUIRED</h1>
+    <p class="passkey-status" role="status" aria-live="polite" lang="en"></p>
+    <footer class="passkey-footer">
+      <span>© 2026 Spinel azure</span>
+      <button type="button" class="passkey-back">タイトルへ</button>
+    </footer>
+  </main>
+  <main class="intermission" id="intermission" aria-labelledby="intermission-title" hidden>
+    <header class="intermission-header">
+      <div class="intermission-header-art gl-atlas" aria-hidden="true"></div>
+      <span class="intermission-brand">PROJECT-GL</span>
+      <h1 id="intermission-title" tabindex="-1"><img src="images/backgrounds/avif/GL_INTERMISSION_logo.avif" width="700" height="79" alt="INTERMISSION"></h1>
+      <p>RN-01 CROW NEST</p>
+    </header>
+
+    <div class="intermission-console">
+      <nav class="intermission-menu gl-frame" aria-label="作戦準備メニュー">
+        <button type="button" id="sortie" class="sortie-button"><i class="gl-atlas gl-icon sortie-icon" aria-hidden="true"></i><span>出撃</span></button>
+        <button type="button" data-prep="maintenance" aria-pressed="false"><i class="gl-atlas gl-icon maintenance-icon" aria-hidden="true"></i>ABF整備</button>
+        <button type="button" data-prep="supplies" aria-pressed="false"><i class="gl-atlas gl-icon supplies-icon" aria-hidden="true"></i>補給</button>
+        <button type="button" data-prep="pilots" aria-pressed="false"><i class="gl-atlas gl-icon pilots-icon" aria-hidden="true"></i>操縦士</button>
+        <button type="button" data-prep="briefing" aria-pressed="true"><i class="gl-atlas gl-icon briefing-icon" aria-hidden="true"></i>ブリーフィング</button>
+      </nav>
+
+      <div class="intermission-status">
+        <section class="gl-frame status-card" aria-labelledby="hangar-status-title">
+          <div class="hangar-status-head">
+            <h2 id="hangar-status-title">格納庫ステータス</h2>
+            <button type="button" id="hangar-bgm-toggle" aria-pressed="false">BGM OFF</button>
+          </div>
+          <dl>
+            <div><dt>出撃編成</dt><dd id="hangar-frames"></dd></div>
+            <div><dt>搭載弾薬</dt><dd id="hangar-ammo"></dd></div>
+            <div><dt>護衛機シールド</dt><dd id="hangar-shield"></dd></div>
+          </dl>
+        </section>
+        <section class="gl-frame contract-card" aria-labelledby="contract-name">
+          <div><p id="contract-status">次の契約 / MISSION 01</p><h2 id="contract-name">荒野の令嬢</h2></div>
+          <div class="gl-atlas contract-art" aria-hidden="true"></div>
+        </section>
+      </div>
+
+      <section class="gl-frame intermission-readout" aria-labelledby="prep-title">
+        <h2 id="prep-title">ブリーフィング</h2>
+        <div id="prep-details" aria-live="polite">
+          <p>武装略奪団に襲われたエリーを護衛し、敵ABFを全機撃破せよ。</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <main class="shell" id="mission-screen" hidden>
+    <header class="masthead">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>PROJECT-GL</span></div>
+      <div class="settings">
+        <button type="button" id="hangar-return">クロウネスト</button>
+        <label class="battle-time">戦闘背景 <select id="battle-time"><option value="dawn">早朝</option><option value="day" selected>昼間</option><option value="dusk">夕方</option><option value="night">夜間</option></select></label>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="map-panel" aria-label="戦術マップ">
+        <div class="panel-head turn-header">
+          <div class="turn-status"><span class="eyebrow">TURN</span> <strong id="turn">01</strong><span id="phase">味方フェイズ</span></div>
+          <div class="turn-actions">
+            <div class="turn-settings" role="group" aria-label="戦闘演出と音量設定">
+              <button type="button" id="cinematics" aria-pressed="true">戦闘演出 ON</button>
+              <button type="button" id="bgm-toggle" aria-pressed="false">BGM OFF</button>
+              <button type="button" id="sound" aria-pressed="false">効果音 OFF</button>
+            </div>
+            <button id="end-turn" type="button" class="primary">ターン終了</button>
+          </div>
+        </div>
+        <div class="terrain-readout" id="terrain-readout">
+          <strong id="terrain-tile"></strong>
+          <dl>
+            <div><dt>地形</dt><dd id="terrain-name"></dd></div>
+            <div><dt>移動コスト</dt><dd id="terrain-cost"></dd></div>
+            <div><dt>防御補正</dt><dd id="terrain-defense"></dd></div>
+          </dl>
+        </div>
+        <div class="board-viewport" id="board-viewport">
+          <canvas id="board" width="680" height="680" tabindex="0" aria-label="戦術マップ。矢印キーでマスを選択し、Enterで決定します。" aria-describedby="terrain-readout"></canvas>
+        </div>
+        <div class="map-footer">
+          <div class="legend"><span><i class="swatch ally"></i>味方</span><span><i class="swatch escort"></i>エリー</span><span><i class="swatch enemy"></i>敵</span><span><i class="swatch rock"></i>岩場</span><span><i class="swatch ridge"></i>岩山</span><span><i class="swatch fog"></i>索敵範囲外</span></div>
+          <div class="map-tools"><button type="button" id="threat" aria-pressed="false">敵の到達射程</button><button type="button" id="zoom" aria-pressed="false">拡大</button></div>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-label="部隊と戦況">
+        <section class="panel">
+          <div class="panel-head"><h2>黒鴉傭兵団</h2><span id="enemy-count"></span></div>
+          <div class="roster" id="roster"></div>
+          <div class="unit-info">
+            <div class="eyebrow" id="coordinate"></div>
+            <h3 id="unit-name"></h3>
+            <p id="unit-stats"></p>
+            <p id="unit-equipment"></p>
+            <div class="commands">
+              <button type="button" id="attack" aria-pressed="false">攻撃</button>
+              <button type="button" id="wait">待機</button>
+            </div>
+            <p id="hint" aria-live="polite"></p>
+          </div>
+        </section>
+        <section class="panel log-panel">
+          <div class="panel-head"><h2>戦闘記録</h2><button type="button" id="restart">再出撃</button></div>
+          <ol id="log" aria-label="戦闘記録"></ol>
+        </section>
+        <details class="panel help">
+          <summary>操作と地形</summary>
+          <p>味方を選び、青いマスを選ぶと移動します。「攻撃」を押して枠の付いた敵を選びます。移動後に一度攻撃でき、攻撃または待機でその機体の行動は終了します。</p>
+          <p>エリーは4マス、レイヴンは3マス、ほかの機体は2マスを索敵します。陣営内で索敵を共有し、灰色のマスでは敵の位置が見えません。灰色のマスにも移動できます。</p>
+          <p>荒野の移動コストは1、岩場は2で防御＋5。岩山は通行と射撃を遮ります。「敵の到達射程」には、発見中の敵から予測される射撃範囲を表示します。</p>
+          <p>エリー撃破、または戦えるグラントがいなくなると敗北です。エリーの盾は破壊されるまで各着弾を受け止めます。レイヴンの3点バーストは弾薬1回分で合計ダメージ1.5倍です。</p>
+        </details>
+      </aside>
+    </div>
+  </main>
+  <audio id="mission-bgm" src="bgm/scout%27s_last_stand.mp3" preload="none" loop></audio>
+  <audio id="hangar-bgm" src="bgm/crow_nest_briefing.mp3" preload="none" loop></audio>
+  <audio id="battle-bgm" src="bgm/lady_of_the_wasteland.mp3" preload="auto" loop></audio>
+
+  <dialog class="battle-dialog" id="battle" aria-labelledby="battle-title">
+    <div class="dialog-header"><h2 id="battle-title">戦闘演出</h2><button type="button" id="skip">スキップ</button></div>
+    <canvas id="battle-view" width="960" height="540" aria-label="横視点の戦闘演出"></canvas>
+    <div class="battle-caption"><span id="battle-summary"></span></div>
+  </dialog>
+
+  <dialog class="result-dialog" id="result" aria-labelledby="result-title">
+    <div class="eyebrow" id="result-label"></div>
+    <h2 id="result-title"></h2>
+    <p id="result-text"></p>
+    <div class="result-actions"><button type="button" id="review">盤面を確認</button><button type="button" id="retry">再出撃</button><button type="button" class="primary" id="result-return">帰艦</button></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,145 @@
+.intermission {
+  --brass: #ffcb76;
+  --frame: #9b7d91;
+  max-width: var(--screen-max-width);
+  min-height: 100svh;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  gap: clamp(1.5rem, 6vh, 5rem);
+  padding: 0 var(--screen-gutter) clamp(1rem, 5vh, 3.5rem);
+  background: linear-gradient(90deg, #16131b10 12%, #16131b08 42%, #14111b9c 100%),
+    url("images/backgrounds/avif/bg_intermission.avif") 38% center / cover no-repeat, #26202c;
+}
+.intermission[hidden] { display: none; }
+.gl-atlas {
+  background: url("images/backgrounds/avif/bg_menu.avif") no-repeat;
+  background-size: calc(1600 / var(--w) * 100%) calc(900 / var(--h) * 100%);
+  background-position: calc(var(--x) / (1600 - var(--w)) * 100%) calc(var(--y) / (900 - var(--h)) * 100%);
+  image-rendering: pixelated;
+}
+.intermission-header {
+  width: min(100%, 1190px);
+  container-type: inline-size;
+  aspect-ratio: 1218 / 112;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 37% 55%;
+  grid-template-rows: 60% 32%;
+  place-items: center;
+  color: #fff1dd;
+  text-shadow: 2px 2px #15101a;
+}
+.intermission-header-art {
+  --x: 10; --y: 0; --w: 1220; --h: 112;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(0 0, 100% 0, 100% 10%, 93.3% 85%, 85% 85%, 83.5% 100%, 46% 100%, 43% 85%, 0 85%);
+}
+.intermission-brand {
+  grid-row: 1 / 3;
+  align-self: center;
+  padding-bottom: .3em;
+  font-size: min(2.25cqw, 2rem);
+  color: #ffdfab;
+}
+.intermission-brand, .intermission-header p {
+  font-family: "THS VRAM Damage", "DotGothic16", monospace;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+.intermission-header h1 { grid-column: 2; width: 86%; margin-top: .3rem; }
+.intermission-header img {
+  display: block;
+  width: 100%;
+  height: auto;
+  clip-path: inset(0 16.5%);
+  image-rendering: pixelated;
+}
+.intermission-header p { grid-column: 2; font-size: min(1.7cqw, 1.4rem); letter-spacing: .08em; }
+.intermission-console {
+  width: min(100%, 880px);
+  margin-left: auto;
+  display: grid;
+  grid-template-columns: minmax(200px, .8fr) minmax(265px, 1.2fr);
+  align-items: start;
+  gap: clamp(.7rem, 1.5vw, 1.15rem);
+}
+.gl-frame {
+  border: 2px solid var(--frame);
+  background: linear-gradient(145deg, #2c2638, #1d1929 69%);
+  box-shadow: inset 0 0 0 2px #17131e, inset 0 0 0 4px #5c4d65, 5px 6px 0 #100d15b0;
+  border-radius: 2px 10px;
+  min-width: 0;
+}
+.intermission-menu { display: grid; gap: .45rem; padding: .72rem; border-color: #d7a45d; }
+.intermission-menu button {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .4rem .65rem;
+  min-height: 47px;
+  text-align: left;
+  font-size: clamp(.97rem, 1.7vw, 1.25rem);
+  background: #251f31;
+  border: 1px solid #7e6b85;
+  border-radius: 2px 8px;
+}
+.intermission-menu button:hover,
+.intermission-menu button[aria-pressed="true"] { background: #443249; color: #ffe3ae; border-color: #e2a961; }
+.intermission-menu .sortie-button {
+  color: #fff0cc;
+  border-color: #ffd38c;
+  background: linear-gradient(#815024, #4a2b1c);
+  box-shadow: inset 0 0 0 2px #b0713b;
+}
+.intermission-menu .sortie-button:hover { background: #65401e; }
+.gl-icon { width: 28px; height: 28px; flex: 0 0 28px; }
+.sortie-icon { --x: 755; --y: 195; --w: 53; --h: 39; height: 21px; }
+.maintenance-icon { --x: 759; --y: 247; --w: 47; --h: 44; }
+.supplies-icon { --x: 759; --y: 302; --w: 49; --h: 45; }
+.pilots-icon { --x: 759; --y: 357; --w: 48; --h: 44; }
+.briefing-icon { --x: 760; --y: 467; --w: 47; --h: 44; }
+.intermission-status { display: grid; gap: .8rem; }
+.status-card { padding: .8rem 1rem; }
+.hangar-status-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .35rem .65rem; }
+.hangar-status-head button { white-space: nowrap; }
+.status-card h2, .intermission-readout h2 { color: var(--brass); font-size: 1.1rem; letter-spacing: .08em; }
+.status-card dl { margin: .35rem 0 0; }
+.status-card dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .35rem 0;
+  border-top: 1px solid #584b61;
+}
+.status-card dd { margin: 0; color: #ffe8ca; text-align: right; }
+.contract-card { display: grid; grid-template-columns: minmax(0, 1fr) 35%; align-items: center; gap: .65rem; padding: .62rem .78rem; }
+.contract-card p { color: var(--brass); font-size: .85rem; margin-bottom: .24rem; }
+.contract-card h2 { font-size: clamp(1.12rem, 2vw, 1.5rem); }
+.contract-art {
+  --x: 1416; --y: 612; --w: 158; --h: 79;
+  aspect-ratio: 2;
+  clip-path: polygon(6% 0, 100% 0, 100% 86%, 92% 100%, 0 100%, 0 16%);
+}
+.intermission-readout { grid-column: 1 / -1; padding: .9rem 1rem; min-height: 110px; }
+#prep-details { margin-top: .45rem; line-height: 1.55; }
+#prep-details ul { margin: 0; padding-left: 1.3rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1.3rem; }
+@media (max-width: 670px) {
+  .intermission {
+    align-content: start;
+    gap: clamp(7rem, 35vw, 11rem);
+    background: linear-gradient(180deg, #17131b08 10%, #17131b48 26%, #17131b 75%),
+      url("images/backgrounds/avif/bg_intermission.avif") 24% top / auto 490px no-repeat, #17131b;
+  }
+  .intermission-header { min-height: 58px; }
+  .intermission-console { grid-template-columns: minmax(0, 1fr); }
+  .intermission-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .intermission-menu button { padding: .4rem; gap: .35rem; }
+  .intermission-menu .sortie-button { grid-column: 1 / -1; }
+  #prep-details ul { grid-template-columns: minmax(0, 1fr); }
+}
