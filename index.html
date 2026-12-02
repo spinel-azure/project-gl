@@ -1,17 +1,137 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class="startup-pending">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="エリーを護衛する16×16のターン制戦術ミッション。">
   <title>PROJECT-GL</title>
-  <link rel="stylesheet" href="fonts/dotgothic16.css">
-  <link rel="stylesheet" href="style.css?v=8">
-  <link rel="stylesheet" href="intermission.css?v=3">
-  <link rel="stylesheet" href="damage-font.css">
-  <link rel="stylesheet" href="title-screen.css?v=2">
-  <link rel="stylesheet" href="passkey-console.css?v=2">
-  <link rel="stylesheet" href="prologue.css">
+  <style>
+    .startup-pending { background: #100403; color: #efffff; }
+    .startup-pending #title-screen, #startup-loading, #startup-loading [hidden] { display: none; }
+    .startup-pending.startup-visible #startup-loading {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      padding: 1rem;
+      font: 1rem/1.5 "DotGothic16", "Yu Gothic UI", sans-serif;
+    }
+    #startup-loading p { margin: .35rem 0; }
+    #startup-brand { font: 1.25rem/1.5 "THS VRAM Damage", monospace; color: #c8fffb; }
+    #startup-progress {
+      display: block;
+      width: min(75vw, 24rem);
+      height: 14px;
+      margin: .45rem auto;
+      appearance: none;
+      border: 1px solid #76d2ce;
+      background: #17292d;
+      color: #78e2d9;
+    }
+    #startup-progress::-webkit-progress-bar { background: #17292d; }
+    #startup-progress::-webkit-progress-value { background: #78e2d9; }
+    #startup-progress::-moz-progress-bar { background: #78e2d9; }
+    #startup-retry { margin-top: .45rem; min-height: 42px; }
+  </style>
+  <script>
+    // Run before external styles and scripts so the loading UI can paint while they are pending.
+    (() => {
+      const root = document.documentElement;
+      const styleSelector = "link[data-startup-style]";
+      const resourceSelector = styleSelector + ", script[defer][src]";
+      const complete = new Set();
+      const milestones = new Set();
+      let resources, styles, progress, percent;
+      let shownAt, fontStarted = false, settled = false, error = false;
+      const show = setTimeout(() => {
+        shownAt = performance.now();
+        root.classList.add("startup-visible");
+      }, 450);
+      const deadline = setTimeout(() => fail("読み込みに時間がかかっています。"), 30000);
+
+      function fail(message) {
+        if (settled) return;
+        error = message;
+        clearTimeout(show);
+        clearTimeout(deadline);
+        if (!progress) return;
+        root.classList.add("startup-visible");
+        document.getElementById("startup-status").textContent = error;
+        progress.hidden = percent.hidden = true;
+        document.getElementById("startup-retry").hidden = false;
+      }
+
+      function update() {
+        if (!resources || error || settled) return;
+        const done = complete.size + milestones.size;
+        progress.value = done;
+        percent.textContent = Math.floor(done * 100 / progress.max) + "%";
+        if (done !== progress.max) return;
+        settled = true;
+        clearTimeout(show);
+        clearTimeout(deadline);
+        const reveal = () => {
+          const title = document.getElementById("title-screen");
+          title.inert = false;
+          root.classList.remove("startup-pending", "startup-visible");
+          const menu = document.getElementById("title-menu");
+          const target = menu.hidden ? document.getElementById("title-start") : menu.querySelector("button:not(:disabled)");
+          target?.focus({ preventScroll: true });
+        };
+        if (shownAt === undefined) reveal();
+        else setTimeout(reveal, Math.max(0, 180 - (performance.now() - shownAt)));
+      }
+
+      function mark(name) {
+        milestones.add(name);
+        update();
+      }
+
+      function startFont() {
+        if (fontStarted || !styles || !styles.every(style => complete.has(style))) return;
+        fontStarted = true;
+        Promise.resolve(document.fonts?.load('16px "THS VRAM Damage"', "PROJECT-GL"))
+          .then(() => mark("font"), () => mark("font"));
+      }
+
+      document.addEventListener("load", event => {
+        const element = event.target;
+        if (!element.matches?.(resourceSelector)) return;
+        if (element.matches(styleSelector)) element.media = "all";
+        complete.add(element);
+        startFont();
+        update();
+      }, true);
+      document.addEventListener("error", event => {
+        if (event.target.matches?.(resourceSelector)) fail("ゲームの読み込みに失敗しました。");
+      }, true);
+      document.addEventListener("project-gl:startup-ui", () => {
+        progress = document.getElementById("startup-progress");
+        percent = document.getElementById("startup-percent");
+        resources = document.querySelectorAll(resourceSelector);
+        styles = [...document.querySelectorAll(styleSelector)];
+        progress.max = resources.length + 3;
+        document.getElementById("startup-retry").addEventListener("click", () => location.reload());
+        if (error) { fail(error); return; }
+        document.querySelector(".title-logo").decode().then(() => mark("logo"), () => mark("logo"));
+        startFont();
+        update();
+      }, { once: true });
+      window.addEventListener("project-gl:ready", () => mark("game"), { once: true });
+      document.addEventListener("DOMContentLoaded", () => {
+        if (!milestones.has("game")) fail("ゲームを初期化できませんでした。");
+      }, { once: true });
+    })();
+  </script>
+  <link rel="stylesheet" href="fonts/dotgothic16.css" media="print" data-startup-style>
+  <link rel="stylesheet" href="style.css?v=8" media="print" data-startup-style>
+  <link rel="stylesheet" href="intermission.css?v=3" media="print" data-startup-style>
+  <link rel="stylesheet" href="damage-font.css" media="print" data-startup-style>
+  <link rel="stylesheet" href="title-screen.css?v=3" media="print" data-startup-style>
+  <link rel="stylesheet" href="passkey-console.css?v=2" media="print" data-startup-style>
+  <link rel="stylesheet" href="prologue.css" media="print" data-startup-style>
   <script defer src="tactics.js?v=5"></script>
   <script defer src="battle-sound.js"></script>
   <script defer src="damage-popup.js"></script>
@@ -23,15 +143,23 @@
   <script defer src="game-save.js"></script>
   <script defer src="ainearth-renderer.js"></script>
   <script defer src="prologue.js"></script>
-  <script defer src="game.js?v=14"></script>
+  <script defer src="game.js?v=16"></script>
 </head>
 <body>
-  <main class="title-screen" id="title-screen" aria-labelledby="project-title">
+  <section id="startup-loading" aria-label="ゲームの読み込み">
+    <p id="startup-brand">PROJECT-GL</p>
+    <p id="startup-status" role="status">NOW LOADING</p>
+    <progress id="startup-progress" aria-label="読み込みの進捗" value="0"></progress>
+    <output id="startup-percent" aria-hidden="true">0%</output>
+    <button type="button" id="startup-retry" hidden>再読み込み</button>
+  </section>
+  <noscript>PROJECT-GLを起動するにはJavaScriptを有効にしてください。</noscript>
+  <main class="title-screen" id="title-screen" aria-labelledby="project-title" inert>
     <div class="title-intro">
-      <h1 id="project-title"><img class="title-glow title-logo" src="images/ui/project_gl_logo.avif" width="2172" height="724" alt="PROJECT-GL"></h1>
-      <p class="title-glow title-description" lang="en">A Browser-Based Tactical RPG — Early Prototype</p>
+      <h1 id="project-title"><img class="title-logo" src="images/ui/project_gl_logo.avif" width="2172" height="724" alt="PROJECT-GL"></h1>
+      <p class="title-description" lang="en">A Browser-Based Tactical RPG — Early Prototype</p>
     </div>
-    <button type="button" id="title-start" class="title-start" lang="en"><span class="title-glow">CLICK OR TAP TO START</span></button>
+    <button type="button" id="title-start" class="title-start" lang="en"><span>CLICK OR TAP TO START</span></button>
     <nav id="title-menu" class="title-menu" aria-label="タイトルメニュー" lang="en" hidden>
       <button type="button" id="title-continue" disabled>CONTINUE</button>
       <button type="button" id="title-load" disabled>LOAD GAME</button>
@@ -40,6 +168,7 @@
     </nav>
     <footer class="title-copyright">© 2026 Spinel azure</footer>
   </main>
+  <script>document.dispatchEvent(new Event("project-gl:startup-ui"));</script>
   <main id="prologue" class="prologue-screen" aria-label="プロローグ" hidden>
     <div class="prologue-stage">
       <canvas class="prologue-space" aria-hidden="true"></canvas>

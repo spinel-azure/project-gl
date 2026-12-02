@@ -1,5 +1,5 @@
 .title-screen {
-  --title-glow: #43c9c8;
+  --title-glow: rgb(67 201 200 / var(--title-glow-opacity, 1));
   min-height: 100svh;
   display: grid;
   grid-template-rows: auto minmax(64px, 1fr) auto;
@@ -16,14 +16,13 @@
 }
 .title-screen[hidden] { display: none; }
 .title-intro { width: 100%; }
-.title-glow { opacity: var(--title-opacity, 1); }
 .title-logo {
   display: block;
   width: min(100%, 75vw, 116svh, 1250px);
   height: auto;
   margin: 0 auto;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 7px var(--title-glow)) drop-shadow(0 0 11px #36adaca6);
+  filter: drop-shadow(0 0 7px var(--title-glow)) drop-shadow(0 0 11px rgb(54 173 172 / calc(.65 * var(--title-glow-opacity, 1))));
 }
 .title-description {
   margin: clamp(.8rem, 6svh, 4rem) auto 0;

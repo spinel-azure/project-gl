@@ -778,7 +778,7 @@
 
   function pulseTitle(now) {
     const phase = 2 * Math.PI * (now - titleStartAt) / 2000;
-    titleScreen.style.setProperty("--title-opacity", reducedMotion.matches ? 1 : .675 + .325 * Math.cos(phase));
+    titleScreen.style.setProperty("--title-glow-opacity", reducedMotion.matches ? 1 : .675 + .325 * Math.cos(phase));
     titleFrame = requestAnimationFrame(pulseTitle);
   }
   titleScreen.addEventListener("click", () => {
@@ -836,4 +836,5 @@
     showTitle();
   });
   showTitle();
+  window.dispatchEvent(new Event("project-gl:ready"));
 }());
