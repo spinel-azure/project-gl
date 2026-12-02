@@ -3,6 +3,7 @@
 
   const ACCESS_CODE = "20261129";
   const STORAGE_KEY = "project_gl_auth_failures";
+  const VERIFIED_KEY = "project_gl_auth_verified";
   const DIGITS = 8;
   const LIMIT = 3;
   const RESULT_TIME = 1500;
@@ -13,6 +14,16 @@
     let failures = 0;
     let input = "";
     let phase = "entry";
+    let verified = false;
+
+    function isVerified() {
+      try {
+        if (storage) verified = storage.getItem(VERIFIED_KEY) === "true";
+      } catch {
+        storage = null;
+      }
+      return verified;
+    }
 
     function readFailures() {
       try {
@@ -53,6 +64,9 @@
           phase = "blocked";
         } else if (input === accessCode) {
           saveFailures(0);
+          verified = true;
+          try { storage?.setItem(VERIFIED_KEY, "true"); }
+          catch { storage = null; }
           input = "";
           phase = "granted";
         } else {
@@ -68,7 +82,7 @@
       if (phase === "denied" || phase === "warning") open();
     }
 
-    return { open, press, retry, get phase() { return phase; }, get length() { return input.length; } };
+    return { open, press, retry, isVerified, get phase() { return phase; }, get length() { return input.length; } };
   }
 
   const messages = {
@@ -80,11 +94,11 @@
     granted: ["ACCESS GRANTED", "WELCOME, COMMANDER."]
   };
   const tones = {
-    digit: [[840, .055]],
-    erase: [[410, .065]],
-    denied: [[235, .14], [155, .22]],
-    lockdown: [[230, .16], [390, .16], [230, .27]],
-    granted: [[523, .11], [659, .11], [880, .18]]
+    digit: { wave: "sine", peak: .13, notes: [[1280, .06, 0]] },
+    erase: { wave: "triangle", peak: .10, notes: [[480, .065, 0]] },
+    granted: { wave: "triangle", peak: .15, notes: [[659, .08, .01], [880, .09, .01], [1319, .24, 0]] },
+    denied: { wave: "square", peak: .085, notes: [[175, .11, .06], [130, .22, 0]] },
+    lockdown: { wave: "triangle", peak: .13, notes: [[230, .16, .035], [390, .16, .035], [230, .27, 0]] }
   };
   const keyboard = { Backspace: "backspace", Delete: "clear", Enter: "submit", Escape: "back" };
 
@@ -115,18 +129,22 @@
       try {
         audio ??= new Audio();
         if (audio.state !== "running") void audio.resume().catch(() => {});
+        const { wave, peak, notes } = tones[tone];
         let start = audio.currentTime + .01;
-        for (const [frequency, duration] of tones[tone]) {
+        for (const [frequency, duration, gap] of notes) {
+          const end = start + duration;
           const oscillator = audio.createOscillator();
           const gain = audio.createGain();
-          oscillator.type = "triangle";
+          oscillator.type = wave;
           oscillator.frequency.value = frequency;
-          gain.gain.setValueAtTime(.07, start);
-          gain.gain.exponentialRampToValueAtTime(.001, start + duration);
+          gain.gain.setValueAtTime(.001, start);
+          gain.gain.linearRampToValueAtTime(peak, start + .004);
+          gain.gain.exponentialRampToValueAtTime(peak * .6, start + duration * .55);
+          gain.gain.exponentialRampToValueAtTime(.001, end);
           oscillator.connect(gain).connect(audio.destination);
           oscillator.start(start);
-          oscillator.stop(start + duration);
-          start += duration + .035;
+          oscillator.stop(end);
+          start = end + gap;
         }
       } catch {
         // Input stays available if the browser does not allow sound.
@@ -246,6 +264,7 @@
     }, true);
 
     return {
+      isVerified: model.isVerified,
       open() {
         model.open();
         root.hidden = false;

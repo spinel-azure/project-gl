@@ -9,17 +9,18 @@
   <link rel="stylesheet" href="style.css?v=8">
   <link rel="stylesheet" href="intermission.css?v=3">
   <link rel="stylesheet" href="damage-font.css">
-  <link rel="stylesheet" href="title-screen.css">
-  <link rel="stylesheet" href="passkey-console.css">
+  <link rel="stylesheet" href="title-screen.css?v=2">
+  <link rel="stylesheet" href="passkey-console.css?v=2">
   <script defer src="tactics.js?v=5"></script>
   <script defer src="battle-sound.js"></script>
   <script defer src="damage-popup.js"></script>
   <script defer src="battle-background.js?v=3"></script>
   <script defer src="battle.js?v=6"></script>
   <script defer src="intermission.js"></script>
-  <script defer src="bgm-player.js?v=2"></script>
-  <script defer src="passkey_console.js"></script>
-  <script defer src="game.js?v=12"></script>
+  <script defer src="bgm-player.js?v=3"></script>
+  <script defer src="passkey_console.js?v=3"></script>
+  <script defer src="game-save.js"></script>
+  <script defer src="game.js?v=13"></script>
 </head>
 <body>
   <main class="title-screen" id="title-screen" aria-labelledby="project-title">
@@ -28,6 +29,12 @@
       <p class="title-glow title-description" lang="en">A Browser-Based Tactical RPG — Early Prototype</p>
     </div>
     <button type="button" id="title-start" class="title-start" lang="en"><span class="title-glow">CLICK OR TAP TO START</span></button>
+    <nav id="title-menu" class="title-menu" aria-label="タイトルメニュー" lang="en" hidden>
+      <button type="button" id="title-continue" disabled>CONTINUE</button>
+      <button type="button" id="title-load" disabled>LOAD GAME</button>
+      <button type="button" id="title-new">NEW GAME</button>
+      <button type="button" id="title-option">OPTION</button>
+    </nav>
     <footer class="title-copyright">© 2026 Spinel azure</footer>
   </main>
   <main id="passkey-screen" class="passkey-screen" aria-labelledby="passkey-title" hidden>
@@ -71,6 +78,7 @@
         <button type="button" data-prep="supplies" aria-pressed="false"><i class="gl-atlas gl-icon supplies-icon" aria-hidden="true"></i>補給</button>
         <button type="button" data-prep="pilots" aria-pressed="false"><i class="gl-atlas gl-icon pilots-icon" aria-hidden="true"></i>操縦士</button>
         <button type="button" data-prep="briefing" aria-pressed="true"><i class="gl-atlas gl-icon briefing-icon" aria-hidden="true"></i>ブリーフィング</button>
+        <div class="hangar-file-actions"><button type="button" id="hangar-save">セーブ</button><button type="button" id="hangar-title">タイトルへ</button></div>
       </nav>
 
       <div class="intermission-status">
@@ -155,7 +163,7 @@
           </div>
         </section>
         <section class="panel log-panel">
-          <div class="panel-head"><h2>戦闘記録</h2><button type="button" id="restart">再出撃</button></div>
+          <div class="panel-head"><h2>戦闘記録</h2><div class="mission-file-actions"><button type="button" id="mission-save">セーブ</button><button type="button" id="restart">再出撃</button></div></div>
           <ol id="log" aria-label="戦闘記録"></ol>
         </section>
         <details class="panel help">
@@ -168,9 +176,33 @@
       </aside>
     </div>
   </main>
-  <audio id="mission-bgm" src="bgm/scout%27s_last_stand.mp3" preload="none" loop></audio>
+  <audio id="mission-bgm" src="bgm/scouts_last_stand.mp3" preload="none" loop></audio>
+  <audio id="advantage-bgm" src="bgm/armored_deployment.mp3" preload="none" loop></audio>
   <audio id="hangar-bgm" src="bgm/crow_nest_briefing.mp3" preload="none" loop></audio>
   <audio id="battle-bgm" src="bgm/lady_of_the_wasteland.mp3" preload="auto" loop></audio>
+  <audio id="mission-start-bgm" src="bgm/mission_start.mp3" preload="auto"></audio>
+  <audio id="mission-complete-bgm" src="bgm/mission_complete.mp3" preload="none"></audio>
+  <audio id="mission-failed-bgm" src="bgm/mission_failed.mp3" preload="none"></audio>
+
+  <div id="mission-intro" role="status" class="mission-intro" hidden>
+    <div class="mission-intro-band"><p lang="en">MISSION 01</p><p>荒野の令嬢</p></div>
+  </div>
+
+  <dialog id="save-dialog" class="gl-menu-dialog" aria-labelledby="save-title">
+    <h2 id="save-title"></h2>
+    <div id="save-slots" class="gl-menu-slots"></div>
+    <p id="save-notice" role="status" hidden></p>
+    <form method="dialog"><button type="submit">戻る</button></form>
+  </dialog>
+
+  <dialog id="options-dialog" class="gl-menu-dialog" aria-labelledby="options-title">
+    <h2 id="options-title" lang="en">OPTION</h2>
+    <label><input type="checkbox" id="option-bgm"> BGM</label>
+    <label><input type="checkbox" id="option-sound"> SE</label>
+    <label><input type="checkbox" id="option-cinematics"> BATTLE ANIMATION</label>
+    <p id="options-message" role="status">設定を保存してタイトル画面に戻ります。</p>
+    <button type="button" id="options-save" class="primary">設定を保存して戻る</button>
+  </dialog>
 
   <dialog class="battle-dialog" id="battle" aria-labelledby="battle-title">
     <div class="dialog-header"><h2 id="battle-title">戦闘演出</h2><button type="button" id="skip">スキップ</button></div>

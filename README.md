@@ -1,19 +1,32 @@
-# project-gl
-PROJECT-GL - A browser-based tactical simulation RPG currently in development.
+# PROJECT-GL
 
-## MVPテスト用パスキー
+- ページ公開日 2026-12-02
+- README更新日 2026-12-02
+- © 2026 Spinel azure
 
-- 画面をクリックまたはタップして認証端末を開き、8桁を入力して確定します。
-- 認証成功はページ内だけで維持します。再読み込みすると再入力が必要です。
-- 有効・無効は `game.js` の `PASSKEY_AUTH_ENABLED` で切り替えます。`false` ならロック状態にかかわらずタイトルから直接インターミッションに進みます。
-- GitHub Pagesの公開ファイルに対するアクセス制御はホスティング側で行う必要があります。この画面のロックは静的なMVPでの簡易的な試遊用です。
+ブラウザベースのシミュレーションRPGの初期MVPです。
 
-### 開発者向けのロック解除
+ゲームを開始するにはパスキーによる認証が必要です。
 
-対象のPROJECT-GLページを開き、ブラウザの開発者ツールのコンソールで次を実行してからページを再読み込みします。
+[PROJECT-GLをプレイ](https://spinel-azure.github.io/project-gl/)
 
-```javascript
-localStorage.removeItem("project_gl_auth_failures");
-```
+## 画面
 
-同じオリジンの失敗回数だけが消去されます。ストレージが利用できない環境では失敗回数をページ内で管理するため、その場合はページの再読み込みで解除されます。
+![タイトル画面](images/readme_assets/gl_ss_01.avif)
+
+![パスキー入力画面](images/readme_assets/gl_ss_02.avif)
+
+## 開発環境 / Development Environment
+
+### Technology
+
+- HTML5
+- Vanilla JavaScript
+- Canvas 2D
+- GitHub Pages
+
+### AI Development Tools
+
+- **Codex** — プログラミング・実装・デバッグ
+- **ChatGPT** — ゲームデザイン・仕様策定・グラフィック制作・シナリオ構成
+- **Suno** — BGM・ジングル制作

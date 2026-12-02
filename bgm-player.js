@@ -17,7 +17,7 @@
     }
 
     function select(next, { fromStart = false } = {}) {
-      if (selected === next) return;
+      if (selected === next && (!next || !fromStart)) return;
       selected = next;
       const request = ++revision;
       cancelAnimationFrame(frame);

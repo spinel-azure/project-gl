@@ -55,3 +55,74 @@
   .title-logo { width: min(100%, 120svh); }
   .title-description { margin-top: clamp(.5rem, 3svh, 1.25rem); }
 }
+
+.title-screen.has-menu { cursor: default; }
+.title-screen.has-menu .title-intro { align-self: center; }
+.title-screen.has-menu .title-logo { width: min(100%, 70vw, 76svh, 870px); }
+.title-screen.has-menu .title-description { margin-top: .6rem; }
+.title-menu {
+  display: grid;
+  align-self: center;
+  width: min(100%, 19rem);
+  gap: .55rem;
+}
+.title-menu[hidden] { display: none; }
+.title-menu button {
+  padding: .55rem .85rem;
+  font: inherit;
+  font-size: clamp(.8rem, 1.6vw, 1.15rem);
+  color: #e4fffb;
+  background: #12323073;
+  border-color: #57a6a3;
+  text-shadow: 0 0 7px #54d4cf;
+}
+.title-menu button:hover:not(:disabled) { background: #235859; }
+.mission-file-actions, .hangar-file-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.hangar-file-actions { grid-column: 1 / -1; }
+.hangar-file-actions button { flex: 1; }
+.gl-menu-dialog {
+  width: min(28rem, 100% - 2rem);
+  max-height: calc(100svh - 1rem);
+  padding: 1rem;
+  border-color: #67b0ac;
+}
+.gl-menu-dialog h2 { margin-bottom: .8rem; color: #bafbf4; }
+.gl-menu-dialog label { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.gl-menu-dialog input { width: 1.2rem; height: 1.2rem; accent-color: #bafbf4; }
+.gl-menu-dialog p { margin: .65rem 0; }
+.gl-menu-slots { display: grid; gap: .4rem; margin-bottom: .65rem; }
+.gl-menu-slots button { text-align: start; min-height: 46px; }
+.mission-intro {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.mission-intro[hidden] { display: none; }
+.mission-intro-band {
+  width: 70%;
+  padding: clamp(1.15rem, 8svh, 5.5rem) .6rem;
+  background: rgb(0 0 0 / 70%);
+  text-align: center;
+  color: white;
+  animation: mission-banner 2.4s ease both;
+}
+.mission-intro-band p:first-child {
+  font-family: "THS VRAM Damage", monospace;
+  font-size: clamp(.95rem, 4.1vw, 4rem);
+}
+.mission-intro-band p:last-child { margin-top: .5rem; font-size: clamp(1.35rem, 5.3vw, 5rem); }
+@keyframes mission-banner {
+  0%, 100% { opacity: 0; }
+  8%, 85% { opacity: 1; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .title-screen.has-menu .title-logo { width: min(77%, 100svh); }
+  .title-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 29rem); }
+  .mission-file-actions button { padding-inline: .35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mission-intro-band { animation: none; }
+}

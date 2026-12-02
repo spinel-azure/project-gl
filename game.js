@@ -4,6 +4,10 @@
   const T = globalThis.GLTactics;
   const PASSKEY_AUTH_ENABLED = true;
   const get = id => document.getElementById(id);
+  let storage;
+  try { storage = window.localStorage; } catch {}
+  const saves = createGLSaveStore(T, storage);
+  const preferences = saves.loadOptions();
   const board = get("board");
   const ctx = board.getContext("2d", { alpha: false });
   const battle = createGLBattle(get("battle"), get("battle-view"), get("battle-summary"));
@@ -12,10 +16,16 @@
   const hangarScreen = get("intermission");
   const hangar = createGLIntermission(hangarScreen, launchMission);
   const missionBgm = get("mission-bgm");
+  const advantageBgm = get("advantage-bgm");
   const hangarBgm = get("hangar-bgm");
   const battleBgm = get("battle-bgm");
+  const startBgm = get("mission-start-bgm");
+  const completeBgm = get("mission-complete-bgm");
+  const failedBgm = get("mission-failed-bgm");
+  const jingles = [startBgm, completeBgm, failedBgm];
+  let cue = null;
   const bgmButtons = ["bgm-toggle", "hangar-bgm-toggle"];
-  const bgmPlayer = createGLBgmPlayer([missionBgm, hangarBgm, battleBgm].filter(Boolean), handleBgmError);
+  const bgmPlayer = createGLBgmPlayer([missionBgm, advantageBgm, hangarBgm, battleBgm, ...jingles], handleBgmError);
   const CELL = 40, OFFSET = 26;
   const DAMAGE_LIFETIME = 1050;
   const DAMAGE_SLOTS = [[0, 0], [-44, 14], [44, 14], [-30, -24], [30, -24]];
@@ -24,10 +34,10 @@
   let game = T.createGame();
   let deployed = false;
   let selectedId = "E", cursor = game.units.E.pos, hovered = null;
-  let aiming = false, busy = false, showingCinematics = true, withSound = false, showThreat = false;
+  let aiming = false, busy = false, showingCinematics = preferences.cinematics, withSound = preferences.sound, showThreat = false;
   let reachable = null, targets = [], threat = new Map();
   let visible = new Set(), contacts = new Set();
-  let bgmEnabled = false;
+  let bgmEnabled = preferences.bgm;
   let damagePopups = [], damageFrame = 0;
   let notice = "";
   let displayedTerrain = null;
@@ -272,6 +282,7 @@
     get("enemy-count").textContent = "敵 発見 " + observed.length + " / 残り " + T.living(game, T.enemyIds).length;
     get("end-turn").disabled = !playerPhase();
     get("restart").disabled = busy;
+    get("mission-save").disabled = busy;
     get("hangar-return").disabled = busy;
     get("attack").disabled = !targets.length;
     get("attack").setAttribute("aria-pressed", String(aiming));
@@ -334,7 +345,8 @@
     if (observed && showingCinematics && !document.hidden) {
       try {
         const pos = combat.defender.pos;
-        if (battleBgm) syncBgm(battleBgm, { fromStart: true });
+        cue = null;
+        syncBgm(battleBgm, { fromStart: true });
         await battle.play(combat, withSound, {
           time: get("battle-time").value, terrain: T.ground(pos), neighbors: T.surroundingGround(pos)
         });
@@ -342,7 +354,7 @@
         console.error("戦闘演出", error);
         battle.stop();
       } finally {
-        if (battleBgm) syncBgm(missionBgm);
+        if (!game.result) syncBgm();
       }
     }
     showMapDamage(combat);
@@ -361,6 +373,7 @@
     };
     get("result-text").textContent = lines[game.result];
     resultDialog.showModal();
+    playJingle(won ? completeBgm : failedBgm);
   }
 
   async function strike(target) {
@@ -374,8 +387,12 @@
     await showCombat(combat);
     busy = false;
     update();
+    autosave();
     if (game.result) showResult();
-    else board.focus({ preventScroll: true });
+    else {
+      syncBgm();
+      board.focus({ preventScroll: true });
+    }
   }
 
   function chooseTile(pos) {
@@ -393,6 +410,7 @@
         `進路上に敵を発見。 ${unit.name}は ${T.label(unit.pos)} で停止。`;
       writeLog(notice);
       update();
+      autosave();
       return;
     }
     if (aiming && !occupant) {
@@ -427,14 +445,17 @@
     busy = false;
     if (!game.result) writeLog("TURN " + game.turn + "　味方フェイズ");
     update();
+    autosave();
     if (game.result) showResult();
-    else board.focus({ preventScroll: true });
+    else {
+      syncBgm();
+      board.focus({ preventScroll: true });
+    }
   }
 
-  function restart() {
-    if (busy) return;
+  function resetBoard(next = null, log = ["作戦開始。エリーを護衛し、敵ABFを全機撃破せよ。"]) {
     if (resultDialog.open) resultDialog.close();
-    game = T.createGame();
+    game = next ?? T.createGame();
     selectedId = "E";
     cursor = game.units.E.pos;
     aiming = false;
@@ -442,30 +463,61 @@
     damagePopups = [];
     cancelAnimationFrame(damageFrame);
     damageFrame = 0;
-    contacts = new Set();
+    const seen = T.visibility(game, "ally");
+    contacts = new Set(next ? T.living(game, T.enemyIds).filter(unit => seen.has(unit.pos)).map(unit => unit.id) : []);
     notice = "";
     get("log").replaceChildren();
-    writeLog("作戦開始。エリーを護衛し、敵ABFを全機撃破せよ。");
+    for (const line of [...log].reverse()) writeLog(line);
     update();
   }
 
   function launchMission() {
-    if (deployed && game.result) restart();
+    const fresh = !deployed || Boolean(game.result);
+    if (game.result) resetBoard();
     deployed = true;
     hangarScreen.hidden = true;
     missionScreen.hidden = false;
-    syncBgm();
     window.scrollTo(0, 0);
+    autosave();
+    if (fresh) void missionIntro();
+    else {
+      syncBgm();
+      board.focus({ preventScroll: true });
+    }
+  }
+
+  async function missionIntro() {
+    const intro = get("mission-intro");
+    intro.hidden = false;
+    missionScreen.inert = true;
+    busy = true;
+    update();
+    playJingle(startBgm);
+    await pause(2400);
+    intro.hidden = true;
+    missionScreen.inert = false;
+    busy = false;
+    update();
     board.focus({ preventScroll: true });
+  }
+
+  function restartMission() {
+    if (busy) return;
+    cue = null;
+    resetBoard();
+    deployed = false;
+    launchMission();
   }
 
   function returnToHangar() {
     if (busy) return;
+    cue = null;
     if (resultDialog.open) resultDialog.close();
     hangar.refresh(game, deployed);
     missionScreen.hidden = true;
     hangarScreen.hidden = false;
     syncBgm();
+    autosave();
     window.scrollTo(0, 0);
     get("intermission-title").focus({ preventScroll: true });
   }
@@ -515,14 +567,21 @@
     notice = "";
     writeLog(game.units[selectedId].name + "が待機。");
     update();
+    autosave();
   });
   get("end-turn").addEventListener("click", () => void endTurn());
   get("skip").addEventListener("click", battle.stop);
-  get("restart").addEventListener("click", restart);
-  get("retry").addEventListener("click", restart);
+  get("restart").addEventListener("click", restartMission);
+  get("retry").addEventListener("click", restartMission);
   get("hangar-return").addEventListener("click", returnToHangar);
   get("result-return").addEventListener("click", returnToHangar);
   get("review").addEventListener("click", () => resultDialog.close());
+  resultDialog.addEventListener("close", () => {
+    if (cue === completeBgm || cue === failedBgm) {
+      cue = null;
+      syncBgm();
+    } else if (cue === null) syncBgm();
+  });
 
   function toggle(id, on, caption) {
     const button = get(id);
@@ -531,15 +590,37 @@
   }
   get("cinematics").addEventListener("click", () => {
     showingCinematics = !showingCinematics;
-    toggle("cinematics", showingCinematics, "戦闘演出 " + (showingCinematics ? "ON" : "OFF"));
+    updatePreferences();
   });
   function updateBgmButtons() {
     for (const id of bgmButtons) toggle(id, bgmEnabled, bgmEnabled ? "BGM ON" : "BGM OFF");
   }
 
-  function syncBgm(track = hangarScreen.hidden ? missionBgm : hangarBgm, options) {
+  function mapTrack() {
+    const enemies = T.living(game, T.enemyIds).length;
+    const grants = T.living(game, ["R", "A", "B"]).filter(unit => unit.ammo > 0).length;
+    return enemies > 0 && enemies < grants ? advantageBgm : missionBgm;
+  }
+
+  function sceneTrack() {
+    if (!missionScreen.hidden && !resultDialog.open) return mapTrack();
+    return hangarScreen.hidden ? null : hangarBgm;
+  }
+
+  function syncBgm(track = cue ?? sceneTrack(), options) {
     bgmPlayer.select(bgmEnabled ? track : null, options);
   }
+
+  function playJingle(track) {
+    cue = bgmEnabled ? track : null;
+    syncBgm(cue, { fromStart: true });
+  }
+  for (const track of jingles) track.addEventListener("ended", () => {
+    if (cue === track) {
+      cue = null;
+      syncBgm();
+    }
+  });
 
   function handleBgmError(error) {
     bgmEnabled = false;
@@ -550,7 +631,8 @@
   for (const id of bgmButtons) {
     get(id).addEventListener("click", () => {
       bgmEnabled = !bgmEnabled;
-      updateBgmButtons();
+      if (!bgmEnabled) cue = null;
+      updatePreferences();
       syncBgm();
     });
   }
@@ -559,7 +641,7 @@
     if (withSound) {
       try { battle.enableSound(); } catch (error) { console.error("効果音", error); }
     }
-    toggle("sound", withSound, "効果音 " + (withSound ? "ON" : "OFF"));
+    updatePreferences();
   });
   get("threat").addEventListener("click", () => {
     showThreat = !showThreat;
@@ -576,22 +658,115 @@
       viewport.scrollTop = Math.max(0, y - viewport.clientHeight / 2);
     }
   });
-  restart();
+  function refreshPreferenceButtons() {
+    updateBgmButtons();
+    toggle("sound", withSound, "効果音 " + (withSound ? "ON" : "OFF"));
+    toggle("cinematics", showingCinematics, "戦闘演出 " + (showingCinematics ? "ON" : "OFF"));
+  }
+
+  function updatePreferences() {
+    refreshPreferenceButtons();
+    return saves.saveOptions({ bgm: bgmEnabled, sound: withSound, cinematics: showingCinematics });
+  }
+
+  resetBoard();
   hangar.refresh(game, deployed);
+  refreshPreferenceButtons();
 
   const titleScreen = get("title-screen");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let titleStartAt = performance.now();
   let titleFrame = 0;
   const passkeyConsole = PASSKEY_AUTH_ENABLED
-    ? createGLPasskeyConsole(get("passkey-screen"), { onBack: showTitle, onGranted: returnToHangar })
+    ? createGLPasskeyConsole(get("passkey-screen"), { onBack: showTitle, onGranted: showTitle })
     : null;
+  const saveDialog = get("save-dialog");
+  const optionsDialog = get("options-dialog");
+  const manualSlots = [1, 2, 3];
+
+  function snapshot() {
+    return { game, deployed, screen: missionScreen.hidden ? "hangar" : "mission",
+      log: [...get("log").children].map(item => item.textContent) };
+  }
+
+  function autosave() {
+    if (!busy) saves.save("auto", snapshot());
+  }
+
+  function hideTitle() {
+    cancelAnimationFrame(titleFrame);
+    titleScreen.hidden = true;
+  }
+
+  function unlockGameAudio() {
+    if (withSound) {
+      try { battle.enableSound(); } catch (error) { console.error("効果音", error); }
+    }
+  }
+
+  function restore(saved) {
+    if (!saved) return;
+    hideTitle();
+    unlockGameAudio();
+    deployed = saved.deployed;
+    resetBoard(saved.game, saved.log);
+    if (saved.screen === "hangar") {
+      returnToHangar();
+    } else {
+      missionScreen.hidden = false;
+      window.scrollTo(0, 0);
+      syncBgm();
+      autosave();
+      board.focus({ preventScroll: true });
+    }
+  }
+
+  function openSlots(mode) {
+    if (busy) return;
+    get("save-title").textContent = mode === "save" ? "SAVE GAME" : "LOAD GAME";
+    const notice = get("save-notice");
+    notice.hidden = true;
+    const buttons = manualSlots.map(slot => {
+      const saved = saves.load(slot);
+      const button = document.createElement("button");
+      button.type = "button";
+      const location = saved?.screen === "hangar" ? "クロウネスト" : "作戦マップ";
+      button.textContent = saved
+        ? `SLOT ${slot}　${location} / TURN ${saved.game.turn}\n${new Date(saved.savedAt).toLocaleString("ja-JP")}`
+        : `SLOT ${slot}　空き`;
+      button.disabled = mode === "load" && !saved;
+      button.addEventListener("click", () => {
+        if (mode === "load") {
+          saveDialog.close();
+          restore(saved);
+        } else {
+          if (saved && !window.confirm(`SLOT ${slot} を上書きしますか？`)) return;
+          if (saves.save(slot, snapshot())) saveDialog.close();
+          else {
+            notice.textContent = "保存できませんでした。ブラウザのストレージ設定を確認してください。";
+            notice.hidden = false;
+          }
+        }
+      });
+      return button;
+    });
+    get("save-slots").replaceChildren(...buttons);
+    saveDialog.showModal();
+  }
 
   function showTitle() {
+    const hasMenu = !passkeyConsole || passkeyConsole.isVerified();
+    get("title-start").hidden = hasMenu;
+    get("title-menu").hidden = !hasMenu;
+    titleScreen.classList.toggle("has-menu", hasMenu);
+    get("title-continue").disabled = !saves.load("auto");
+    get("title-load").disabled = !manualSlots.some(slot => saves.load(slot));
     titleScreen.hidden = false;
+    window.scrollTo(0, 0);
+    cancelAnimationFrame(titleFrame);
     titleStartAt = performance.now();
     titleFrame = requestAnimationFrame(pulseTitle);
-    get("title-start").focus({ preventScroll: true });
+    get(hasMenu ? (get("title-continue").disabled ? "title-new" : "title-continue") : "title-start").focus({ preventScroll: true });
   }
 
   function pulseTitle(now) {
@@ -599,11 +774,44 @@
     titleScreen.style.setProperty("--title-opacity", reducedMotion.matches ? 1 : .675 + .325 * Math.cos(phase));
     titleFrame = requestAnimationFrame(pulseTitle);
   }
-  titleFrame = requestAnimationFrame(pulseTitle);
   titleScreen.addEventListener("click", () => {
-    cancelAnimationFrame(titleFrame);
-    titleScreen.hidden = true;
-    if (passkeyConsole) passkeyConsole.open();
-    else returnToHangar();
+    if (get("title-start").hidden) return;
+    hideTitle();
+    passkeyConsole.open();
   });
+  get("title-continue").addEventListener("click", () => restore(saves.load("auto")));
+  get("title-load").addEventListener("click", () => openSlots("load"));
+  get("title-new").addEventListener("click", () => {
+    if (saves.load("auto") && !window.confirm("新しく始めるとオートセーブを上書きします。開始しますか？")) return;
+    hideTitle();
+    unlockGameAudio();
+    deployed = false;
+    resetBoard();
+    returnToHangar();
+  });
+  get("title-option").addEventListener("click", () => {
+    get("option-bgm").checked = bgmEnabled;
+    get("option-sound").checked = withSound;
+    get("option-cinematics").checked = showingCinematics;
+    get("options-message").textContent = "設定を保存してタイトル画面に戻ります。";
+    optionsDialog.showModal();
+  });
+  get("options-save").addEventListener("click", () => {
+    bgmEnabled = get("option-bgm").checked;
+    withSound = get("option-sound").checked;
+    showingCinematics = get("option-cinematics").checked;
+    const saved = updatePreferences();
+    optionsDialog.close();
+    if (!saved) window.alert("ブラウザに設定を保存できなかったため、このページを開いている間だけ適用します。");
+  });
+  get("hangar-save").addEventListener("click", () => openSlots("save"));
+  get("mission-save").addEventListener("click", () => openSlots("save"));
+  get("hangar-title").addEventListener("click", () => {
+    autosave();
+    hangarScreen.hidden = true;
+    cue = null;
+    syncBgm();
+    showTitle();
+  });
+  showTitle();
 }());
