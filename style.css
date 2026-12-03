@@ -134,7 +134,7 @@ dialog::backdrop { background: #0d0d0bcf; }
     grid-template-columns: minmax(0, 1fr) clamp(198px, 31%, 290px);
     grid-template-rows: auto minmax(0, 1fr);
     column-gap: .5rem;
-    height: 100svh;
+    height: var(--mission-viewport-height, 100svh);
     padding: .35rem .5rem;
   }
   #mission-screen .workspace { display: contents; }
@@ -200,5 +200,11 @@ dialog::backdrop { background: #0d0d0bcf; }
   .legend, .map-tools { flex-flow: column; gap: .25rem; }
   .legend { font-size: .72rem; }
   .map-tools button { padding-inline: .35rem; font-size: .72rem; }
-  .battle-dialog { width: min(960px, 96vw, calc((100svh - 100px) * 16 / 9)); }
+  .battle-dialog { width: min(960px, 96vw, calc((var(--mission-viewport-height, 100svh) - 100px) * 16 / 9)); }
+}
+
+@supports (height: 100dvh) {
+  @media (orientation: landscape) and (max-width: 1000px) and (300px <= height <= 550px) and (any-pointer: coarse) {
+    :root { --mission-viewport-height: 100dvh; }
+  }
 }

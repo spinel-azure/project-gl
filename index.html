@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="images/ui/project_gl_icon_180.png">
   <meta name="description" content="エリーを護衛する16×16のターン制戦術ミッション。">
   <title>PROJECT-GL</title>
   <style>
@@ -126,7 +128,7 @@
     })();
   </script>
   <link rel="stylesheet" href="fonts/dotgothic16.css" media="print" data-startup-style>
-  <link rel="stylesheet" href="style.css?v=10" media="print" data-startup-style>
+  <link rel="stylesheet" href="style.css?v=11" media="print" data-startup-style>
   <link rel="stylesheet" href="intermission.css?v=3" media="print" data-startup-style>
   <link rel="stylesheet" href="damage-font.css" media="print" data-startup-style>
   <link rel="stylesheet" href="title-screen.css?v=3" media="print" data-startup-style>
@@ -143,6 +145,7 @@
   <script defer src="game-save.js"></script>
   <script defer src="ainearth-renderer.js"></script>
   <script defer src="prologue.js"></script>
+  <script defer src="fullscreen.js"></script>
   <script defer src="game.js?v=18"></script>
 </head>
 <body>
@@ -268,6 +271,7 @@
               <button type="button" id="bgm-toggle" aria-pressed="false">BGM OFF</button>
               <button type="button" id="sound" aria-pressed="false">効果音 OFF</button>
             </div>
+            <button type="button" data-fullscreen-toggle hidden>全画面</button>
             <button id="end-turn" type="button" class="primary">ターン終了</button>
           </div>
         </div>
@@ -344,8 +348,16 @@
     <label><input type="checkbox" id="option-bgm"> BGM</label>
     <label><input type="checkbox" id="option-sound"> SE</label>
     <label><input type="checkbox" id="option-cinematics"> BATTLE ANIMATION</label>
+    <button type="button" data-fullscreen-toggle hidden>全画面</button>
+    <p id="fullscreen-option-status" role="status" hidden></p>
     <p id="options-message" role="status">設定を保存してタイトル画面に戻ります。</p>
     <button type="button" id="options-save" class="primary">設定を保存して戻る</button>
+  </dialog>
+
+  <dialog id="fullscreen-dialog" class="gl-menu-dialog" aria-labelledby="fullscreen-title">
+    <h2 id="fullscreen-title">全画面表示</h2>
+    <p id="fullscreen-message"></p>
+    <form method="dialog"><button type="submit">閉じる</button></form>
   </dialog>
 
   <dialog class="battle-dialog" id="battle" aria-labelledby="battle-title">
