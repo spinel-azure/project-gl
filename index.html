@@ -42,7 +42,7 @@
     (() => {
       const root = document.documentElement;
       const styleSelector = "link[data-startup-style]";
-      const resourceSelector = styleSelector + ", script[defer][src]";
+      const resourceSelector = styleSelector + ", script[defer][src]:not([data-studio-splash])";
       const complete = new Set();
       const milestones = new Set();
       let resources, styles, progress, percent;
@@ -74,7 +74,8 @@
         settled = true;
         clearTimeout(show);
         clearTimeout(deadline);
-        const reveal = () => {
+        const reveal = async () => {
+          if (typeof studioSplashDone !== "undefined") await studioSplashDone;
           const title = document.getElementById("title-screen");
           title.inert = false;
           root.classList.remove("startup-pending", "startup-visible");
@@ -127,6 +128,10 @@
       }, { once: true });
     })();
   </script>
+  <link rel="preload" as="image" href="assets/splash/spinel_logo.avif">
+  <link rel="stylesheet" href="assets/splash/studio-splash.css">
+  <script defer src="assets/splash/studio-splash.js" data-studio-splash onerror="document.getElementById('studio-splash').hidden = true"></script>
+  <noscript><style>#studio-splash { display: none; }</style></noscript>
   <link rel="stylesheet" href="fonts/dotgothic16.css" media="print" data-startup-style>
   <link rel="stylesheet" href="style.css?v=11" media="print" data-startup-style>
   <link rel="stylesheet" href="intermission.css?v=3" media="print" data-startup-style>
@@ -149,6 +154,7 @@
   <script defer src="game.js?v=18"></script>
 </head>
 <body>
+  <div id="studio-splash"><canvas width="540" height="960" role="img" aria-label="Spinel Game Studio"></canvas></div>
   <section id="startup-loading" aria-label="ゲームの読み込み">
     <p id="startup-brand">PROJECT-GL</p>
     <p id="startup-status" role="status">NOW LOADING</p>

@@ -1,0 +1,6 @@
+#studio-splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #fff; touch-action: manipulation; }
+#studio-splash[hidden] { display: none; }
+#studio-splash canvas { width: min(100vw, 56.25vh); width: min(100vw, 56.25dvh); height: auto; image-rendering: pixelated; }
+
+.splash-play-sound { position: absolute; bottom: max(7%, env(safe-area-inset-bottom)); min-height: 44px; padding: 6px 18px; border: 1px solid #83224d; border-radius: 4px; background: #fff; color: #651333; font: 16px "DotGothic16", sans-serif; }
+.splash-play-sound:focus-visible { outline-color: #83224d; }
